@@ -37,6 +37,15 @@ describe("morning", () => {
     expect(r.status).toBe(200);
   });
 
+  it("carries a question and extra data, bounded", async () => {
+    const d = deps();
+    const r = await morning(post({ ...brief, question: "Why was Tuesday slow?", extra: "Tuesday: 41 minutes to sleep, 6 touches." }), d);
+    expect(r.status).toBe(200);
+    expect(d.write).toHaveBeenCalledWith(expect.objectContaining({ question: "Why was Tuesday slow?" }));
+    expect((await morning(post({ ...brief, question: "x".repeat(301) }), d)).status).toBe(400);
+    expect((await morning(post({ ...brief, extra: "x".repeat(6001) }), d)).status).toBe(400);
+  });
+
   it("only POST, and only when set up", async () => {
     expect((await morning(new Request("https://sleepcast.pro/api/morning"), deps())).status).toBe(405);
     expect((await morning(post(brief), deps({ write: undefined }))).status).toBe(503);
