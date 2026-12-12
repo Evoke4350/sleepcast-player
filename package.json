@@ -11,7 +11,7 @@
     "preview": "npm run build && wrangler dev",
     "astro": "astro",
     "typecheck": "astro check",
-    "test": "vitest run --environment jsdom",
+    "test": "vitest run",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
