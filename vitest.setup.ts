@@ -3,6 +3,7 @@
 // globals onto the test global but leaves any key that already exists alone, so the
 // tests saw `undefined.clear()`. Give the global a real Web Storage from jsdom instead,
 // on the test window's own Storage.prototype so a test can still spy on setItem there.
+// @ts-expect-error jsdom ships no types and none are worth adding for one line.
 import { JSDOM } from "jsdom";
 
 if (!globalThis.localStorage) {
