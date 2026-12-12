@@ -1,0 +1,2046 @@
+{
+ "version": 1,
+ "model": "claude-sonnet-5-5",
+ "chunkWords": 1000,
+ "labels": [
+  {
+   "id": "norse-mythology",
+   "name": "Norse Mythology",
+   "about": "Retellings of Norse and Viking-age myths and sagas, with gods, giants, Yggdrasil, Freya and the builder's wall around Asgard."
+  },
+  {
+   "id": "greek-and-ancient-legends",
+   "name": "Greek & Ancient Legends",
+   "about": "Stories from ancient worlds such as Greek heroes, winged horses, Sumerian tablets and other old legends."
+  },
+  {
+   "id": "fairy-tales",
+   "name": "Fairy Tales & Folk Stories",
+   "about": "Classic fairy tales and fables with soldiers, witches, talking animals and kings."
+  },
+  {
+   "id": "austen-classic-reading",
+   "name": "Classic Novel Reading",
+   "about": "Read-aloud passages from nineteenth-century novels, with drawing-room conversation, manners, estates and family gossip."
+  },
+  {
+   "id": "stargazing-and-space",
+   "name": "Stargazing & Space",
+   "about": "Constellations, night skies, observatories, trips to the stars and talk of planets and astronomy."
+  },
+  {
+   "id": "winter-and-mountain-walks",
+   "name": "Winter & Mountain Walks",
+   "about": "Hikes, trails, lookouts and scenic outdoor journeys through cold air, hills, forests, caves and valleys."
+  },
+  {
+   "id": "autumn-and-woodland-nature",
+   "name": "Autumn & Woodland Nature",
+   "about": "Falling leaves, trees, squirrels, deer and other seasonal wildlife and the science behind them."
+  },
+  {
+   "id": "garden-and-seasonal-chores",
+   "name": "Garden & Seasonal Chores",
+   "about": "Tending vegetable plots, putting the garden to bed, tidying the pantry and doing household jobs as the seasons change."
+  },
+  {
+   "id": "cozy-home-mornings",
+   "name": "Cozy Home Mornings",
+   "about": "Quiet hours at home with tea, coffee, breakfast, blankets, reading and small household routines."
+  },
+  {
+   "id": "rainy-city-strolls",
+   "name": "Rainy City Strolls",
+   "about": "Wandering wet streets, cafes, taxi rides, old towns and evening city lights, often under an umbrella."
+  },
+  {
+   "id": "village-gatherings-and-pets",
+   "name": "Village Gatherings & Pets",
+   "about": "Neighbourly community events, shared meals, parades of pets and farm animals and the people who love them."
+  },
+  {
+   "id": "cozy-mystery-and-inn-tales",
+   "name": "Cozy Inn Stories",
+   "about": "Gentle small-town stories set in inns, hotels and shops, with quirky characters, light mysteries and low stakes."
+  },
+  {
+   "id": "art-and-creativity",
+   "name": "Art & Creativity",
+   "about": "Paintings, museums, exhibits, crafts and displays, plus the people who make and admire them."
+  },
+  {
+   "id": "holiday-and-festive-lore",
+   "name": "Holiday & Festive Lore",
+   "about": "Christmas and winter celebrations, traditions, parties, dances and the history of festive customs."
+  },
+  {
+   "id": "whispered-trivia",
+   "name": "Whispered Trivia & Explainers",
+   "about": "Soft-spoken facts and explanations on science, history, folklore and curiosities delivered like a gentle lecture."
+  },
+  {
+   "id": "meandering-banter",
+   "name": "Meandering Banter",
+   "about": "Off-topic, rambling chat with creaky, unscripted asides and unresolved tangents meant to keep the mind company."
+  },
+  {
+   "id": "pop-culture-commentary",
+   "name": "Pop Culture Commentary",
+   "about": "Casual play-by-play of parades, TV shows, toys and nostalgic items, with the host reacting to what is on screen or in hand."
+  },
+  {
+   "id": "fairs-games-and-play",
+   "name": "Fairs, Games & Play",
+   "about": "Light-hearted fun such as funfair rides, video games, costumes and playful adventures."
+  }
+ ],
+ "episodes": [
+  {
+   "show": "getsleepy",
+   "number": "000",
+   "title": "A Sleepy Winter Train Ride (Encore)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP7140338606.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.577
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.346
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.077
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "001",
+   "title": "A Dreamy Bonfire Under the Stars",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP1692363948.mp3",
+   "labels": [
+    {
+     "id": "stargazing-and-space",
+     "share": 0.556
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.167
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.167
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.111
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "002",
+   "title": "A Winter\u2019s Day Walk on the Beach",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP6318528356.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.486
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.143
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.114
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.086
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "003",
+   "title": "A Dreamy Adventure in Upside-Down Land",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8732901797.mp3",
+   "labels": [
+    {
+     "id": "fairy-tales",
+     "share": 0.625
+    },
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.187
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.187
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "004",
+   "title": "A Cosy Evening Around the Christmas Tree",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8625801080.mp3",
+   "labels": [
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.556
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.278
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.167
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "005",
+   "title": "Norse Mythology: Parts 1-10 (Bonus)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8565192769.mp3",
+   "labels": [
+    {
+     "id": "norse-mythology",
+     "share": 1.0
+    }
+   ],
+   "chunks": 28,
+   "labelled": 28
+  },
+  {
+   "show": "getsleepy",
+   "number": "006",
+   "title": "An Evening by the Fireplace (Encore)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP1862801707.mp3",
+   "labels": [
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.5
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.308
+    },
+    {
+     "id": "art-and-creativity",
+     "share": 0.115
+    },
+    {
+     "id": "fairy-tales",
+     "share": 0.077
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "007",
+   "title": "Coming Home for the Holidays",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP1416136857.mp3",
+   "labels": [
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.45
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.225
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.175
+    },
+    {
+     "id": "fairs-games-and-play",
+     "share": 0.1
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "getsleepy",
+   "number": "008",
+   "title": "A Dreamy Underwater Adventure (Video Games #2)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP9798502673.mp3",
+   "labels": [
+    {
+     "id": "fairs-games-and-play",
+     "share": 1.0
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "009",
+   "title": "Sunset at the Souk",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP3112550976.mp3",
+   "labels": [
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.5
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.15
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.15
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.1
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "010",
+   "title": "A Meditative Day of Gaming (Video Games #1)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP1467548976.mp3",
+   "labels": [
+    {
+     "id": "fairs-games-and-play",
+     "share": 0.588
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.265
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.088
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.059
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "getsleepy",
+   "number": "011",
+   "title": "Ready for Winter (Encore)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP2366592507.mp3",
+   "labels": [
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.625
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.187
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.187
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "012",
+   "title": "The Kindness Meditation",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP1098560752.mp3",
+   "labels": [],
+   "chunks": 2,
+   "labelled": 2
+  },
+  {
+   "show": "getsleepy",
+   "number": "013",
+   "title": "A Sleepy Day at Clementine\u2019s Clock Shop",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP9570012650.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.314
+    },
+    {
+     "id": "art-and-creativity",
+     "share": 0.286
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.229
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.057
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "014",
+   "title": "A Dreamy Tale of the Wulver",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP5212031190.mp3",
+   "labels": [
+    {
+     "id": "fairy-tales",
+     "share": 0.467
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.333
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.2
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "015",
+   "title": "A Sleepy Scottish Coffeehouse in 1743",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP9341363672.mp3",
+   "labels": [
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.36
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.32
+    },
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.2
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.12
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "016",
+   "title": "A Helping Hand (Encore)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP5020367971.mp3",
+   "labels": [
+    {
+     "id": "fairy-tales",
+     "share": 0.536
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.321
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.071
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.071
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "017",
+   "title": "A Dreamy Night in the City of Lights",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP3261143079.mp3",
+   "labels": [
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.571
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.143
+    },
+    {
+     "id": "fairs-games-and-play",
+     "share": 0.114
+    },
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.086
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "018",
+   "title": "A Rainy Autumn Day in 1920s Paris",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8696546243.mp3",
+   "labels": [
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.5
+    },
+    {
+     "id": "art-and-creativity",
+     "share": 0.2
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.167
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.067
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "019",
+   "title": "Auggie Hosts Thanksgiving (Auggie #9)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP2173257516.mp3",
+   "labels": [
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.4
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.4
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.1
+    },
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.1
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "getsleepy",
+   "number": "020",
+   "title": "A Restful Day on Mount Carmel",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP3680674212.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.6
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.2
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.12
+    },
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.08
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "021",
+   "title": "Painting Rainbows (Encore)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP4000628725.mp3",
+   "labels": [
+    {
+     "id": "art-and-creativity",
+     "share": 0.833
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.167
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "022",
+   "title": "Lola and the Speakeasy",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP3293012216.mp3",
+   "labels": [
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.621
+    },
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.379
+    }
+   ],
+   "chunks": 6,
+   "labelled": 6
+  },
+  {
+   "show": "getsleepy",
+   "number": "023",
+   "title": "A Snowy Adventure with a Dragon (Freyja the Dragon #2)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8703980406.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.433
+    },
+    {
+     "id": "greek-and-ancient-legends",
+     "share": 0.267
+    },
+    {
+     "id": "norse-mythology",
+     "share": 0.133
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.1
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "024",
+   "title": "A Cozy Autumn Evening with a Family of Beavers",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP3134555379.mp3",
+   "labels": [
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.714
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.214
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.071
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "025",
+   "title": "The Sleepy Science of Leaves",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP4347136566.mp3",
+   "labels": [
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.588
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.353
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.059
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "026",
+   "title": "Star Tours: Parts 1-7 (Bonus)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8904694449.mp3",
+   "labels": [
+    {
+     "id": "stargazing-and-space",
+     "share": 0.436
+    },
+    {
+     "id": "greek-and-ancient-legends",
+     "share": 0.324
+    },
+    {
+     "id": "fairy-tales",
+     "share": 0.078
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.074
+    }
+   ],
+   "chunks": 22,
+   "labelled": 22
+  },
+  {
+   "show": "getsleepy",
+   "number": "027",
+   "title": "Autumn in Oxford (Encore)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP6567564372.mp3",
+   "labels": [
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.333
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.3
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.167
+    },
+    {
+     "id": "art-and-creativity",
+     "share": 0.067
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "028",
+   "title": "A Dreamy Journey to Mount Etna",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP6365988245.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.5
+    },
+    {
+     "id": "greek-and-ancient-legends",
+     "share": 0.3
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.2
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "029",
+   "title": "A Sleepy Trip to South Africa\u2019s Sudwala Caves",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP5877463462.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.577
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.231
+    },
+    {
+     "id": "art-and-creativity",
+     "share": 0.115
+    },
+    {
+     "id": "greek-and-ancient-legends",
+     "share": 0.077
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "030",
+   "title": "Blackberry Jam on an Autumn Afternoon",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8238262672.mp3",
+   "labels": [
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.35
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.25
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.25
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.15
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "031",
+   "title": "A Cosy Evening in an Ice Hotel",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP6944619990.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.511
+    },
+    {
+     "id": "art-and-creativity",
+     "share": 0.244
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.133
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.067
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "getsleepy",
+   "number": "032",
+   "title": "Get a 90-Day Free Trial of Slumber Studios Premium!",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP3414333780.mp3",
+   "labels": [],
+   "chunks": 1,
+   "labelled": 1
+  },
+  {
+   "show": "getsleepy",
+   "number": "033",
+   "title": "A Friend for All Seasons (Encore)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP6039115013.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.5
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.267
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.133
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.1
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "034",
+   "title": "Relaxing at the Caf\u00e9 on a Rainy Afternoon",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP7351489775.mp3",
+   "labels": [
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.625
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.375
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "035",
+   "title": "The Hero Sigmund (Norse Myths #10)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8975210222.mp3",
+   "labels": [
+    {
+     "id": "norse-mythology",
+     "share": 1.0
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "getsleepy",
+   "number": "036",
+   "title": "The Moonlit Mysteries of a Gothic Hotel",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP1921525052.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.6
+    },
+    {
+     "id": "art-and-creativity",
+     "share": 0.16
+    },
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.12
+    },
+    {
+     "id": "fairy-tales",
+     "share": 0.12
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "037",
+   "title": "Tricks and Treats on a Moonlit Night (Rainy Day Bakery #11)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP6829331748.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.5
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.3
+    },
+    {
+     "id": "fairs-games-and-play",
+     "share": 0.133
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.067
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "getsleepy",
+   "number": "038",
+   "title": "A Night in Sleepy Hollow (Encore)",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP4080951011.mp3",
+   "labels": [
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.393
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.25
+    },
+    {
+     "id": "fairy-tales",
+     "share": 0.179
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.107
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "getsleepy",
+   "number": "039",
+   "title": "The Blue Ridge Chocolate Shop",
+   "url": "https://pdst.fm/e/traffic.megaphone.fm/SGP8644715028.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.5
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.2
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.15
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.15
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "000",
+   "title": "Neighbor Crystle Stewart reads All the Way Around the Lake",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM5846147734.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.577
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.346
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.077
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "001",
+   "title": "Comfort and Joy (Encore)",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM6847059467.mp3",
+   "labels": [
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.5
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.3
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.1
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.1
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "002",
+   "title": "Day is Done",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM2113691953.mp3",
+   "labels": [
+    {
+     "id": "art-and-creativity",
+     "share": 0.278
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.222
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.194
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.167
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "nmh",
+   "number": "003",
+   "title": "Neighbor Bethany Joy Lenz reads Lost and Found",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM2273228095.mp3",
+   "labels": [
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.393
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.25
+    },
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.179
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.179
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "004",
+   "title": "Out of the Cold ( Encore )",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM6205632259.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.4
+    },
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.4
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.12
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.08
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "005",
+   "title": "Canceled Plans",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM5740588697.mp3",
+   "labels": [
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.769
+    },
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.231
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "006",
+   "title": "Neighbor Jay Duplass reads Fallen Trees and Firewood",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM2012328516.mp3",
+   "labels": [
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.433
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.367
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.133
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.067
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "007",
+   "title": "Thanksgiving at the Cabin (Encore)",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM8805200573.mp3",
+   "labels": [
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.5
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.3
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.1
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.1
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "008",
+   "title": "Doug the Pug and Dory at Weathervane Farm",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM8701675904.mp3",
+   "labels": [
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.652
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.261
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.087
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "nmh",
+   "number": "009",
+   "title": "Neighbor Dean Norris reads Outside at Night, With My Dog",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM7610891626.mp3",
+   "labels": [
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.5
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.3
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.2
+    }
+   ],
+   "chunks": 2,
+   "labelled": 2
+  },
+  {
+   "show": "nmh",
+   "number": "010",
+   "title": "Ducks in a Row (Encore)",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM4821742710.mp3",
+   "labels": [
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.556
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.333
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.111
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "011",
+   "title": "Slightly More Happens - November Nocturnes",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM8106580377.mp3",
+   "labels": [
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.425
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.188
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.175
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.125
+    }
+   ],
+   "chunks": 9,
+   "labelled": 9
+  },
+  {
+   "show": "nmh",
+   "number": "012",
+   "title": "Neighbor Mara Wilson reads Ship in a Bottle",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM3240642856.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.444
+    },
+    {
+     "id": "art-and-creativity",
+     "share": 0.389
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.167
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "013",
+   "title": "Recipe Testing (Encore)",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM1055176140.mp3",
+   "labels": [
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.5
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.3
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.1
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.1
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "014",
+   "title": "Closing Up for the Season, Part 2",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM3542644837.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.5
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.3
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.2
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "015",
+   "title": "How To Listen",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM2810054529.mp3",
+   "labels": [],
+   "chunks": 1,
+   "labelled": 1
+  },
+  {
+   "show": "nmh",
+   "number": "016",
+   "title": "Neighbor Andy Richter reads Crumb Meets Santa",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM1141291770.mp3",
+   "labels": [
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.5
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.3
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.2
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "017",
+   "title": "The Middle Path (Encore)",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM4219362194.mp3",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.625
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.375
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "018",
+   "title": "Closing Up for the Season, Part 1",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM7932523666.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.5
+    },
+    {
+     "id": "garden-and-seasonal-chores",
+     "share": 0.25
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.25
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "nmh",
+   "number": "019",
+   "title": "The Secret Stair (Encore)",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM7008138093.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.625
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.375
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "nmh",
+   "number": "020",
+   "title": "Doug the Pug and Dory in the Village for Halloween",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM5650805517.mp3",
+   "labels": [
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.571
+    },
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.171
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.114
+    },
+    {
+     "id": "fairs-games-and-play",
+     "share": 0.086
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "nmh",
+   "number": "021",
+   "title": "All Hallows' Eve at the Inn (Encore)",
+   "url": "https://pscrb.fm/rss/p/tracking.swap.fm/track/hQzRUk5FlBqiODHZblrZ/clrtpod.com/m/mgln.ai/e/137/traffic.megaphone.fm/SSM9956177555.mp3",
+   "labels": [
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.536
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.321
+    },
+    {
+     "id": "fairs-games-and-play",
+     "share": 0.143
+    }
+   ],
+   "chunks": 4,
+   "labelled": 4
+  },
+  {
+   "show": "sendmetosleep",
+   "number": "000",
+   "title": "Pride and Prejudice (Encore) | Part 15 of 23",
+   "url": "https://afp-130748-injected.calisto.simplecastaudio.com/56370906-7856-4bb3-8ba5-e6cc2dd1fbae/episodes/d2a6ad91-80a3-4a48-8165-748fe0e01a90/audio/128/default.mp3?aid=rss_feed&awCollectionId=56370906-7856-4bb3-8ba5-e6cc2dd1fbae&awEpisodeId=d2a6ad91-80a3-4a48-8165-748fe0e01a90&feed=ILt_JSHP",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ],
+   "chunks": 7,
+   "labelled": 7
+  },
+  {
+   "show": "sendmetosleep",
+   "number": "001",
+   "title": "Pride and Prejudice (Encore) | Part 15 of 23 (Voice Only)",
+   "url": "https://afp-130748-injected.calisto.simplecastaudio.com/56370906-7856-4bb3-8ba5-e6cc2dd1fbae/episodes/3cb2554f-5df3-4489-a096-c49df166c758/audio/128/default.mp3?aid=rss_feed&awCollectionId=56370906-7856-4bb3-8ba5-e6cc2dd1fbae&awEpisodeId=3cb2554f-5df3-4489-a096-c49df166c758&feed=ILt_JSHP",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ],
+   "chunks": 7,
+   "labelled": 7
+  },
+  {
+   "show": "sendmetosleep",
+   "number": "002",
+   "title": "Pride and Prejudice (Encore) | Part 14 of 23",
+   "url": "https://afp-130748-injected.calisto.simplecastaudio.com/56370906-7856-4bb3-8ba5-e6cc2dd1fbae/episodes/2f3f33aa-42ce-405d-9a9d-731646503e6e/audio/128/default.mp3?aid=rss_feed&awCollectionId=56370906-7856-4bb3-8ba5-e6cc2dd1fbae&awEpisodeId=2f3f33aa-42ce-405d-9a9d-731646503e6e&feed=ILt_JSHP",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ],
+   "chunks": 6,
+   "labelled": 6
+  },
+  {
+   "show": "sendmetosleep",
+   "number": "003",
+   "title": "Pride and Prejudice (Encore) | Part 14 of 23 (Voice Only)",
+   "url": "https://afp-130748-injected.calisto.simplecastaudio.com/56370906-7856-4bb3-8ba5-e6cc2dd1fbae/episodes/ad124efe-dcea-4387-bd44-fd0256ceef01/audio/128/default.mp3?aid=rss_feed&awCollectionId=56370906-7856-4bb3-8ba5-e6cc2dd1fbae&awEpisodeId=ad124efe-dcea-4387-bd44-fd0256ceef01&feed=ILt_JSHP",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ],
+   "chunks": 6,
+   "labelled": 6
+  },
+  {
+   "show": "sendmetosleep",
+   "number": "004",
+   "title": "Pride and Prejudice (Encore) | Part 13 of 23",
+   "url": "https://afp-130748-injected.calisto.simplecastaudio.com/56370906-7856-4bb3-8ba5-e6cc2dd1fbae/episodes/f6619718-cb5f-4b89-9e6e-7a196d0b8a59/audio/128/default.mp3?aid=rss_feed&awCollectionId=56370906-7856-4bb3-8ba5-e6cc2dd1fbae&awEpisodeId=f6619718-cb5f-4b89-9e6e-7a196d0b8a59&feed=ILt_JSHP",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "sendmetosleep",
+   "number": "005",
+   "title": "Pride and Prejudice (Encore) | Part 13 of 23 (Voice Only)",
+   "url": "https://afp-130748-injected.calisto.simplecastaudio.com/56370906-7856-4bb3-8ba5-e6cc2dd1fbae/episodes/135a5296-2624-4fd9-9424-01a87beb6ce0/audio/128/default.mp3?aid=rss_feed&awCollectionId=56370906-7856-4bb3-8ba5-e6cc2dd1fbae&awEpisodeId=135a5296-2624-4fd9-9424-01a87beb6ce0&feed=ILt_JSHP",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "sendmetosleep",
+   "number": "006",
+   "title": "Pride and Prejudice (Encore) | Part 12 of 23",
+   "url": "https://afp-130748-injected.calisto.simplecastaudio.com/56370906-7856-4bb3-8ba5-e6cc2dd1fbae/episodes/1468463f-1cbe-43ae-99dc-aaabffcc198a/audio/128/default.mp3?aid=rss_feed&awCollectionId=56370906-7856-4bb3-8ba5-e6cc2dd1fbae&awEpisodeId=1468463f-1cbe-43ae-99dc-aaabffcc198a&feed=ILt_JSHP",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "sendmetosleep",
+   "number": "007",
+   "title": "Pride and Prejudice (Encore) | Part 12 of 23 (Voice Only)",
+   "url": "https://afp-130748-injected.calisto.simplecastaudio.com/56370906-7856-4bb3-8ba5-e6cc2dd1fbae/episodes/96c4e489-610f-4f76-853c-248ceaa3b0ce/audio/128/default.mp3?aid=rss_feed&awCollectionId=56370906-7856-4bb3-8ba5-e6cc2dd1fbae&awEpisodeId=96c4e489-610f-4f76-853c-248ceaa3b0ce&feed=ILt_JSHP",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ],
+   "chunks": 5,
+   "labelled": 5
+  },
+  {
+   "show": "sleepwhispers",
+   "number": "000",
+   "title": "Whisperpedia | Santa Claus: Global History & Traditions (A192) | Whispered Bedtime Sleep Stories",
+   "url": "https://media.blubrry.com/sleepwhispers/op3.dev/e/dts.podtrac.com/redirect.mp3/sleepwhispers.com/wp-content/uploads/2026/12/2026-12-PURE-A192-Whisperpedia-Santa-Claus.mp3",
+   "labels": [
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.625
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.375
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "sleepwhispers",
+   "number": "001",
+   "title": "*Sample* | 1-Hour Batch of Personality Tests (Bonus Episode #132)",
+   "url": "https://media.blubrry.com/sleepwhispers/sleepwhispers.com/wp-content/uploads/2026/12/2026-11-Sample-B132-1H-Batch-Surveys-134-156.mp3",
+   "labels": [
+    {
+     "id": "whispered-trivia",
+     "share": 1.0
+    }
+   ],
+   "chunks": 1,
+   "labelled": 1
+  },
+  {
+   "show": "sleepwhispers",
+   "number": "002",
+   "title": "Trivia Time | 30 More Curious Questions & Answers (A221) | Whispered Bedtime Sleep Stories",
+   "url": "https://media.blubrry.com/sleepwhispers/op3.dev/e/dts.podtrac.com/redirect.mp3/sleepwhispers.com/wp-content/uploads/2026/11/2026-11-PURE-A221-Trivia-Time.mp3",
+   "labels": [
+    {
+     "id": "whispered-trivia",
+     "share": 1.0
+    }
+   ],
+   "chunks": 2,
+   "labelled": 2
+  },
+  {
+   "show": "sleepwhispers",
+   "number": "003",
+   "title": "Story Time | \u201cThe Tinder Box\u201d by Hans Christian Andersen (A168) | Whispered Bedtime Sleep Stories",
+   "url": "https://media.blubrry.com/sleepwhispers/op3.dev/e/dts.podtrac.com/redirect.mp3/sleepwhispers.com/wp-content/uploads/2026/10/2026-10-PURE-A168-STORY-Tinder-Box-HCA.mp3",
+   "labels": [
+    {
+     "id": "fairy-tales",
+     "share": 1.0
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "sleepwhispers",
+   "number": "004",
+   "title": "1.5 Hour Special | Harris Whispers (& Talks) with the host of the \u2018Sleep with Me\u2019 podcast | Whispered Bedtime Sleep Stories",
+   "url": "https://media.blubrry.com/sleepwhispers/op3.dev/e/dts.podtrac.com/redirect.mp3/sleepwhispers.com/wp-content/uploads/2026/09/2026-9-PURE-B17-Chat-with-Drew.mp3",
+   "labels": [
+    {
+     "id": "meandering-banter",
+     "share": 0.854
+    },
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.146
+    }
+   ],
+   "chunks": 14,
+   "labelled": 14
+  },
+  {
+   "show": "sleepwhispers",
+   "number": "005",
+   "title": "Whisperpedia | Time Travel: Wormholes & Urban legends (A174) | Whispered Bedtime Sleep Stories",
+   "url": "https://media.blubrry.com/sleepwhispers/op3.dev/e/dts.podtrac.com/redirect.mp3/sleepwhispers.com/wp-content/uploads/2026/08/2026-8-PURE-A174-Whisperpedia-Time-Travel.mp3",
+   "labels": [
+    {
+     "id": "whispered-trivia",
+     "share": 0.714
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.286
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "sleepwhispers",
+   "number": "006",
+   "title": "Trivia Time | 30 More Curious Questions & Answers (A215) | Whispered Bedtime Sleep Stories",
+   "url": "https://media.blubrry.com/sleepwhispers/op3.dev/e/sleepwhispers.com/wp-content/uploads/2026/07/2026-7-PURE-A215-Trivia.mp3",
+   "labels": [
+    {
+     "id": "whispered-trivia",
+     "share": 1.0
+    }
+   ],
+   "chunks": 2,
+   "labelled": 2
+  },
+  {
+   "show": "sleepwhispers",
+   "number": "007",
+   "title": "Story Time | \u201cKing of the Polar Bears\u201d by L Frank Baum (A163) | Whispered Bedtime Sleep Stories",
+   "url": "https://media.blubrry.com/sleepwhispers/op3.dev/e/sleepwhispers.com/wp-content/uploads/2026/06/2026-6-PURE-A163-Story-Polar-Bear.mp3",
+   "labels": [
+    {
+     "id": "fairy-tales",
+     "share": 0.615
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.385
+    }
+   ],
+   "chunks": 3,
+   "labelled": 3
+  },
+  {
+   "show": "swm",
+   "number": "000",
+   "title": "Jeremy Bearimy | Good Place to Sleep S3 E5 (from the Vault #713)",
+   "url": "https://dts.podtrac.com/redirect.mp3/pscrb.fm/rss/p/dovetail.prxu.org/137/52c8d83a-e450-4250-b6fb-4f3cf40fa12f/SWMP_rp713_Jeremy_Bearimy_rp713_12.10.26_PP-1.mp3",
+   "labels": [
+    {
+     "id": "meandering-banter",
+     "share": 0.478
+    },
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.406
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.116
+    }
+   ],
+   "chunks": 11,
+   "labelled": 11
+  },
+  {
+   "show": "swm",
+   "number": "001",
+   "title": "1501 - Last Christmas Marathon on WBOR Radio",
+   "url": "https://dts.podtrac.com/redirect.mp3/pscrb.fm/rss/p/dovetail.prxu.org/137/5a139753-9606-438d-b7f3-dddc28cf1c67/SWMP_1501_Last_Christmas_LastChristmasEp1_12.8.26_PP-1.mp3",
+   "labels": [
+    {
+     "id": "meandering-banter",
+     "share": 0.5
+    },
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.375
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.125
+    }
+   ],
+   "chunks": 13,
+   "labelled": 13
+  },
+  {
+   "show": "swm",
+   "number": "002",
+   "title": "1500 - Holiday Catalogs Spiegel and Sears Spirit of '76 and '86",
+   "url": "https://dts.podtrac.com/redirect.mp3/pscrb.fm/rss/p/dovetail.prxu.org/137/65ebc10d-9fb3-40ad-9a5b-feb5eaa82590/SWMP_1500_Holiday_Catalogs_XmasCatalogs_12.5.26_PP-1.mp3",
+   "labels": [
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.526
+    },
+    {
+     "id": "meandering-banter",
+     "share": 0.368
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.053
+    },
+    {
+     "id": "fairs-games-and-play",
+     "share": 0.053
+    }
+   ],
+   "chunks": 12,
+   "labelled": 12
+  },
+  {
+   "show": "swm",
+   "number": "003",
+   "title": "20% OFF The Next Year of Sleep With Me Plus",
+   "url": "https://dts.podtrac.com/redirect.mp3/pscrb.fm/rss/p/dovetail.prxu.org/137/d44f8b75-d59e-42fb-822b-2e81202771ab/minispodedec5.mp3",
+   "labels": [],
+   "chunks": 2,
+   "labelled": 2
+  },
+  {
+   "show": "swm",
+   "number": "004",
+   "title": "Ice Cream Barons | Stan Chronicles 11 | Nuns in Space S2 E11 (from the Vault #714)",
+   "url": "https://dts.podtrac.com/redirect.mp3/pscrb.fm/rss/p/dovetail.prxu.org/137/9105e2cd-163b-4180-a304-5b9d63542f2d/SWMP_rp714_Ice_Cream_rp714_12.3.26_PP-1.mp3",
+   "labels": [
+    {
+     "id": "meandering-banter",
+     "share": 0.667
+    },
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.2
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.133
+    }
+   ],
+   "chunks": 12,
+   "labelled": 12
+  },
+  {
+   "show": "swm",
+   "number": "005",
+   "title": "1499 - A Christmas Carol, Part 3 | Read With Me",
+   "url": "https://dts.podtrac.com/redirect.mp3/pscrb.fm/rss/p/dovetail.prxu.org/137/57077787-2f81-4efe-89f8-51fea7c77308/SWMP_1499_A_Christmas_ChristmasCarol3_12.1.26_PP-1.mp3",
+   "labels": [
+    {
+     "id": "meandering-banter",
+     "share": 0.383
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.34
+    },
+    {
+     "id": "austen-classic-reading",
+     "share": 0.277
+    }
+   ],
+   "chunks": 12,
+   "labelled": 12
+  },
+  {
+   "show": "swm",
+   "number": "006",
+   "title": "1498 - Recap of 2014 Macy's Thanksgiving Parade",
+   "url": "https://dts.podtrac.com/redirect.mp3/pscrb.fm/rss/p/dovetail.prxu.org/137/6c8a7b78-fade-4516-be6d-ac7f34e0d88b/SWMP_1498_Recap_of_2014MacysThanksgivingParade_11.29.26_PP-1.mp3",
+   "labels": [
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.652
+    },
+    {
+     "id": "meandering-banter",
+     "share": 0.304
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.043
+    }
+   ],
+   "chunks": 15,
+   "labelled": 15
+  },
+  {
+   "show": "swm",
+   "number": "007",
+   "title": "The Snowplow | The Good Place to Sleep S3 E4 (from the Vault #711)",
+   "url": "https://dts.podtrac.com/redirect.mp3/pscrb.fm/rss/p/dovetail.prxu.org/137/62962073-4a83-4edd-ba68-28e24fef6317/SWMP_rp711_The_Snowplow_rp711_11.26.26_PP-1.mp3",
+   "labels": [
+    {
+     "id": "meandering-banter",
+     "share": 0.437
+    },
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.379
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.149
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.034
+    }
+   ],
+   "chunks": 12,
+   "labelled": 12
+  }
+ ],
+ "shows": {
+  "getsleepy": {
+   "name": "Get Sleepy",
+   "labels": [
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.157
+    },
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.1
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.097
+    },
+    {
+     "id": "rainy-city-strolls",
+     "share": 0.092
+    },
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.07
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.066
+    }
+   ]
+  },
+  "nmh": {
+   "name": "Nothing Much Happens",
+   "labels": [
+    {
+     "id": "cozy-home-mornings",
+     "share": 0.197
+    },
+    {
+     "id": "cozy-mystery-and-inn-tales",
+     "share": 0.162
+    },
+    {
+     "id": "village-gatherings-and-pets",
+     "share": 0.159
+    },
+    {
+     "id": "autumn-and-woodland-nature",
+     "share": 0.129
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.101
+    },
+    {
+     "id": "winter-and-mountain-walks",
+     "share": 0.101
+    }
+   ]
+  },
+  "sendmetosleep": {
+   "name": "Send Me To Sleep",
+   "labels": [
+    {
+     "id": "austen-classic-reading",
+     "share": 1.0
+    }
+   ]
+  },
+  "sleepwhispers": {
+   "name": "Sleep Whispers",
+   "labels": [
+    {
+     "id": "whispered-trivia",
+     "share": 0.559
+    },
+    {
+     "id": "fairy-tales",
+     "share": 0.202
+    },
+    {
+     "id": "meandering-banter",
+     "share": 0.107
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.078
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.036
+    },
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.018
+    }
+   ]
+  },
+  "swm": {
+   "name": "Sleep With Me",
+   "labels": [
+    {
+     "id": "meandering-banter",
+     "share": 0.448
+    },
+    {
+     "id": "pop-culture-commentary",
+     "share": 0.363
+    },
+    {
+     "id": "holiday-and-festive-lore",
+     "share": 0.085
+    },
+    {
+     "id": "austen-classic-reading",
+     "share": 0.04
+    },
+    {
+     "id": "whispered-trivia",
+     "share": 0.038
+    },
+    {
+     "id": "stargazing-and-space",
+     "share": 0.019
+    }
+   ]
+  }
+ }
+}
