@@ -133,10 +133,27 @@ Feeds are cached at the edge for 30 minutes, and served from an older copy
 when the feed's host is down. (The Cache API does nothing on a `workers.dev`
 address, only on a custom domain.)
 
+## `/api/morning` — the morning note
+
+The iOS app can ask for a short note on your nights, written by Claude. It
+is off by default. On, the app POSTs a brief (`worker/morning.ts`,
+`BriefSchema`): medians, the last night's record, what played, the watch's
+summary. Aggregates only, no raw Health samples, nothing identifying. The
+Worker validates the brief against a bounded schema, rate-limits per address
+(`MORNING_LIMIT`), asks Claude Opus 5.5 for a fixed-shape answer (structured
+output, a fixed system prompt) and returns it. Nothing is stored or logged.
+
+It needs an Anthropic API key as a Worker secret; without one the endpoint
+answers 503 and the app says the note isn't set up:
+
+```bash
+npx wrangler secret put ANTHROPIC_API_KEY
+```
+
 ## Deploying
 
 It runs on Cloudflare Workers, which is free at a personal app's traffic: the
-pages are static files, and `/api/relay` is a small Worker.
+pages are static files, and `/api/*` is a small Worker.
 
 ```bash
 npx wrangler login
