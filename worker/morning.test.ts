@@ -29,6 +29,14 @@ describe("morning", () => {
     expect(d.write).toHaveBeenCalledWith(brief);
   });
 
+  it("a left-out field counts as null, as Swift sends it", async () => {
+    const { comparison, wakes, ...rest } = brief;
+    const { watch, rested, youSaid, ...night } = brief.lastNight!;
+    const d = deps();
+    const r = await morning(post({ ...rest, lastNight: night, timer: { pickedMin: 45, learning: false } }), d);
+    expect(r.status).toBe(200);
+  });
+
   it("only POST, and only when set up", async () => {
     expect((await morning(new Request("https://sleepcast.pro/api/morning"), deps())).status).toBe(405);
     expect((await morning(post(brief), deps({ write: undefined }))).status).toBe(503);

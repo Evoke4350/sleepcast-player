@@ -17,36 +17,37 @@ export const MODEL = "claude-opus-5-5";
 const short = (n: number) => z.string().max(n);
 const min = z.number().min(0).max(24 * 60);
 
-/** What the app sends. Every list and string is bounded. */
+/** What the app sends. Every list and string is bounded. A missing field is
+ *  the same as null: Swift's encoder leaves a nil out rather than writing it. */
 export const BriefSchema = z.object({
   app: z.literal("sleepcast"),
   version: z.literal(1),
   /** Local date of the morning, YYYY-MM-DD, and the zone's name for wording. */
   date: short(10),
   tz: short(64),
-  usual: z.object({ nights: z.number().int().min(0).max(1000), medianMin: min.nullable(), fastestMin: min.nullable() }),
+  usual: z.object({ nights: z.number().int().min(0).max(1000), medianMin: min.nullish(), fastestMin: min.nullish() }),
   lastNight: z.object({
     date: short(10),
     startedAt: short(8),
     timerMin: z.number().int().min(0).max(480),
     endedVia: z.enum(["ranOut", "ended", "abandoned"]),
-    timeToSleepMin: min.nullable(),
+    timeToSleepMin: min.nullish(),
     restarted: z.boolean(),
     touches: z.number().int().min(0).max(1000),
-    driftedOffTo: short(120).nullable(),
-    playedMin: min.nullable(),
-    rested: z.number().int().min(1).max(5).nullable(),
-    youSaid: z.enum(["slept", "awake"]).nullable(),
-    watch: z.object({ asleepMin: min, wakings: z.number().int().min(0).max(200), awakeMin: min, fellAsleep: short(8), woke: short(8), toSleepMin: min.nullable() }).nullable(),
-  }).nullable(),
-  recent: z.array(z.object({ date: short(10), timeToSleepMin: min.nullable(), show: short(120).nullable(), rested: z.number().int().min(1).max(5).nullable(), timerMin: z.number().int().min(0).max(480), touches: z.number().int().min(0).max(1000), wakings: z.number().int().min(0).max(200).nullable() })).max(14),
-  shows: z.array(z.object({ title: short(120), nights: z.number().int().min(0).max(1000), medianMin: min.nullable(), credit: z.number().min(-100).max(100) })).max(6),
-  timer: z.object({ pickedMin: z.number().int().min(0).max(480), learnedMin: z.number().int().min(0).max(480).nullable(), learning: z.boolean() }),
+    driftedOffTo: short(120).nullish(),
+    playedMin: min.nullish(),
+    rested: z.number().int().min(1).max(5).nullish(),
+    youSaid: z.enum(["slept", "awake"]).nullish(),
+    watch: z.object({ asleepMin: min, wakings: z.number().int().min(0).max(200), awakeMin: min, fellAsleep: short(8), woke: short(8), toSleepMin: min.nullish() }).nullish(),
+  }).nullish(),
+  recent: z.array(z.object({ date: short(10), timeToSleepMin: min.nullish(), show: short(120).nullish(), rested: z.number().int().min(1).max(5).nullish(), timerMin: z.number().int().min(0).max(480), touches: z.number().int().min(0).max(1000), wakings: z.number().int().min(0).max(200).nullish() })).max(14),
+  shows: z.array(z.object({ title: short(120), nights: z.number().int().min(0).max(1000), medianMin: min.nullish(), credit: z.number().min(-100).max(100) })).max(6),
+  timer: z.object({ pickedMin: z.number().int().min(0).max(480), learnedMin: z.number().int().min(0).max(480).nullish(), learning: z.boolean() }),
   comparison: z.object({
     withSleepcast: z.object({ nights: z.number().int(), asleepMin: min, wakings: z.number().min(0).max(200), bedtime: short(8), woke: short(8) }),
     without: z.object({ nights: z.number().int(), asleepMin: min, wakings: z.number().min(0).max(200), bedtime: short(8), woke: short(8) }),
-  }).nullable(),
-  wakes: short(400).nullable(),
+  }).nullish(),
+  wakes: short(400).nullish(),
   companion: short(40),
 });
 export type Brief = z.infer<typeof BriefSchema>;
