@@ -148,3 +148,22 @@ export function watchFirstSleepPlayback(audio: EventTarget): () => void {
 export function resetFirstPlaybackForTests(): void {
   firstPlaybackSent = false;
 }
+
+// The daily guide (lib/guide.ts): that it was asked for, and which card
+// number was shown. Never a card's words.
+export const GUIDE_OPT_IN_EVENT = "guide_opt_in";
+export const GUIDE_CARD_EVENT = "guide_card_viewed";
+
+/** The guide was turned on, from the first-visit screens or Settings. */
+export function noteGuideOptIn(source: "onboarding" | "settings"): void {
+  try {
+    if (analyticsOn()) window.gtag!("event", GUIDE_OPT_IN_EVENT, { source });
+  } catch { /* measuring must never touch the app */ }
+}
+
+/** A guide card was shown for the first time: its number, 1 to 10. */
+export function noteGuideCard(number: number): void {
+  try {
+    if (analyticsOn()) window.gtag!("event", GUIDE_CARD_EVENT, { card_number: number });
+  } catch { /* measuring must never touch the app */ }
+}

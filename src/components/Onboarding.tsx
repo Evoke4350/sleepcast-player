@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { AgeQuestion, TooYoung } from "./AgeGate";
-import { CONSENT_KEY, initConsent } from "../lib/analytics";
+import { CONSENT_KEY, initConsent, noteGuideOptIn } from "../lib/analytics";
+import { GUIDE_CARDS, setGuideOn } from "../lib/guide";
 import { STARTER_SHOWS, applyStarterShows, markOnboarded } from "../lib/onboarding";
 
-type Step = "welcome" | "age" | "under" | "shows" | "analytics";
+type Step = "welcome" | "age" | "under" | "shows" | "analytics" | "guide";
 
 /** The steps a progress bar counts (the welcome and a refusal don't). */
-const COUNTED: Step[] = ["age", "shows", "analytics"];
+const COUNTED: Step[] = ["age", "shows", "analytics", "guide"];
 
 /**
  * The first visit (see lib/onboarding): a welcome, the age question, a few
- * shows to start with, and the analytics choice, as screens of their own
- * rather than a banner over the app. Then the app, on the Sleep tab.
+ * shows to start with, the analytics choice, and the offer of the daily
+ * guide, as screens of their own rather than a banner over the app. Then the
+ * app, on the Sleep tab.
  */
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState<Step>("welcome");
@@ -26,15 +28,21 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     });
   }
 
-  function finish(consent: "granted" | "denied") {
+  function chooseAnalytics(consent: "granted" | "denied") {
     try { localStorage.setItem(CONSENT_KEY, consent); } catch { /* the banner asks again */ }
+    setStep("guide");
+  }
+
+  function finish(guide: boolean) {
+    setGuideOn(guide);
     markOnboarded();
     initConsent(); // analytics now, if allowed; no banner, it's been answered
+    if (guide) noteGuideOptIn("onboarding"); // after initConsent: sent only if allowed
     onDone();
   }
 
   const at = COUNTED.indexOf(step);
-  const back: Step | null = step === "shows" ? "age" : step === "analytics" ? "shows" : null;
+  const back: Step | null = step === "shows" ? "age" : step === "analytics" ? "shows" : step === "guide" ? "analytics" : null;
 
   if (step === "welcome") return <Welcome onStart={() => setStep("age")} />;
 
@@ -47,7 +55,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
             </button>
           ) : <span />}
-          <div role="progressbar" aria-label="Getting set up" aria-valuemin={1} aria-valuemax={COUNTED.length} aria-valuenow={at + 1} className="grid grid-cols-3 gap-1.5">
+          <div role="progressbar" aria-label="Getting set up" aria-valuemin={1} aria-valuemax={COUNTED.length} aria-valuenow={at + 1} className="grid grid-cols-4 gap-1.5">
             {COUNTED.map((s, i) => (
               <span key={s} className={`h-1 rounded-full ${i <= at ? "bg-[var(--accent)]" : "bg-[var(--line)]"}`} />
             ))}
@@ -117,8 +125,23 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             </p>
           </div>
           <div className="mt-8 space-y-3">
-            <button onClick={() => finish("granted")} className="w-full rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-[var(--accent-ink)]">Allow analytics</button>
-            <button onClick={() => finish("denied")} className="w-full rounded-full bg-[var(--raised)] px-5 py-3.5 text-base font-bold text-[var(--ink)] ring-1 ring-[var(--line)]">No thanks</button>
+            <button onClick={() => chooseAnalytics("granted")} className="w-full rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-[var(--accent-ink)]">Allow analytics</button>
+            <button onClick={() => chooseAnalytics("denied")} className="w-full rounded-full bg-[var(--raised)] px-5 py-3.5 text-base font-bold text-[var(--ink)] ring-1 ring-[var(--line)]">No thanks</button>
+          </div>
+        </div>
+      )}
+
+      {step === "guide" && (
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col pt-6">
+          <div className="space-y-2">
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">Want a short daily guide?</h1>
+            <p className="text-[15px] leading-relaxed text-[var(--ink-2)]">
+              One small card on the Sleep screen each day you open Sleepcast, for {GUIDE_CARDS.length} days: how to get the most from it, and a little on sleeping well. It stays in the app. No email, no notifications. You can turn it off in Settings.
+            </p>
+          </div>
+          <div className="mt-8 space-y-3">
+            <button onClick={() => finish(true)} className="w-full rounded-full bg-[var(--accent)] px-5 py-3.5 text-base font-bold text-[var(--accent-ink)]">Yes, show me</button>
+            <button onClick={() => finish(false)} className="w-full rounded-full bg-[var(--raised)] px-5 py-3.5 text-base font-bold text-[var(--ink)] ring-1 ring-[var(--line)]">No thanks</button>
           </div>
         </div>
       )}

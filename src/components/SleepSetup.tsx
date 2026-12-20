@@ -36,6 +36,9 @@ import { learnedTimer, timedNights, handPickHolds, LEARN_MIN_NIGHTS } from "../l
 import { importWatchSleep, describeImport } from "../lib/rest/watch";
 import { Group, ICONS, RowIcon, RowText, SectionChips, SettingRow } from "./SettingsParts";
 import { currentExperiment, assignTonight, endExperiment, experimentResult } from "../lib/rest/experiment";
+import { loadGuide, openGuideToday, putGuideAway, setGuideOn, guideProgress, type GuideToday } from "../lib/guide";
+import { noteGuideCard, noteGuideOptIn } from "../lib/analytics";
+import { GuideCardView } from "./GuideCard";
 import { keptTimer, dropKeptTimer } from "../lib/rest/kept-timer";
 import { needsFetch } from "../lib/feed-status";
 import { pickNextEpisode, HEARD_SEC } from "../lib/plays";
@@ -113,6 +116,19 @@ function Pill({ on, onClick, label, children }: { on: boolean; onClick: () => vo
 
 export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps) {
   const [appState, setAppState] = useState<AppState>(() => loadState());
+  // The daily guide (lib/guide.ts). Its card moves on once a day, the first
+  // time the Sleep screen is seen with no night playing.
+  const [guideState, setGuideState] = useState(() => loadGuide());
+  const [guideToday, setGuideToday] = useState<GuideToday | null>(null);
+  useEffect(() => {
+    if (tab !== "sleep" || nightLive || !guideState.on) return;
+    const today = openGuideToday();
+    setGuideToday(today);
+    if (today?.fresh) {
+      noteGuideCard(today.number);
+      setGuideState(loadGuide()); // Settings shows which card this is
+    }
+  }, [tab, nightLive, guideState.on]);
   const [opmlNote, setOpmlNote] = useState<string | null>(null);
   const [backupNote, setBackupNote] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
@@ -909,6 +925,12 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
             </p>
           </header>
 
+          {/* Today's guide card: something to read, and gone once a night
+              is playing. */}
+          {guideToday && !nightLive && (
+            <GuideCardView today={guideToday} onPutAway={() => { putGuideAway(); setGuideToday(null); }} />
+          )}
+
           {/* A yes or no, so it may sit above the moon. */}
           {greetNight && (
             <div className={`${cardClass} flex items-center justify-between gap-3`}>
@@ -1476,6 +1498,19 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
             </Group>
 
             <Group id="about" title="About">
+              <SettingRow
+                id="guide"
+                icon={ICONS.guide}
+                title="Daily guide"
+                checked={guideState.on}
+                onChange={(on) => {
+                  setGuideState(setGuideOn(on));
+                  if (on) noteGuideOptIn("settings");
+                  else setGuideToday(null);
+                }}
+              >
+                A short card on the Sleep screen each day you open Sleepcast: using it well, and a little on sleep. {guideProgress(guideState)}
+              </SettingRow>
               <div className="flex items-start gap-3 py-3.5">
                 <RowIcon d={ICONS.appearance} />
                 <span className="min-w-0 flex-1 space-y-0.5">
