@@ -97,3 +97,54 @@ export function clearGaCookies(doc: Document = document): void {
     }
   }
 }
+
+// The one conversion: the first time a night's audio actually sounds on this
+// device. No parameters: not the show, not the episode, not the mode.
+export const FIRST_PLAYBACK_EVENT = "first_sleep_playback";
+export const FIRST_PLAYBACK_KEY = "sc-first-playback-sent";
+
+/** Whether an event may be sent: analytics accepted and running. A gtag
+ *  without the stored accept is not enough (inside sleepcast.pro, window.gtag
+ *  could be the host's). */
+function analyticsOn(): boolean {
+  return storedConsent() === "granted" && typeof window.gtag === "function";
+}
+
+// For a browser that can't write the marker: once per page at least.
+let firstPlaybackSent = false;
+
+/**
+ * Sound has started. Sends first_sleep_playback once per device, and only
+ * with analytics accepted. Without it nothing is sent and nothing is marked,
+ * so someone who allows analytics later is counted at their next night.
+ */
+export function noteSleepPlayback(): void {
+  if (firstPlaybackSent) return;
+  try {
+    if (!analyticsOn()) return;
+    if (localStorage.getItem(FIRST_PLAYBACK_KEY)) {
+      firstPlaybackSent = true;
+      return;
+    }
+    firstPlaybackSent = true;
+    // Marked before sending: a doubled "playing" can't send twice.
+    try { localStorage.setItem(FIRST_PLAYBACK_KEY, "1"); } catch { /* once per page, then */ }
+    window.gtag!("event", FIRST_PLAYBACK_EVENT);
+  } catch {
+    // Measuring must never touch the night.
+  }
+}
+
+/** Watch the night's audio element: "playing" is the browser saying sound
+ *  has started. A rejected play(), a stall or an error never raises it.
+ *  Returns the undo. */
+export function watchFirstSleepPlayback(audio: EventTarget): () => void {
+  const onPlaying = () => noteSleepPlayback();
+  audio.addEventListener("playing", onPlaying);
+  return () => audio.removeEventListener("playing", onPlaying);
+}
+
+/** Tests only: forget what this page has sent. */
+export function resetFirstPlaybackForTests(): void {
+  firstPlaybackSent = false;
+}

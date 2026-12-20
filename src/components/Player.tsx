@@ -25,6 +25,7 @@ import { recordNightEnd } from "../lib/night-end";
 import type { RestNight } from "../lib/rest/types";
 import { MAX_FAILS } from "../lib/episode-end";
 import { OfflineAudio } from "../lib/offline-audio";
+import { watchFirstSleepPlayback } from "../lib/analytics";
 
 // The night's last minute: reaching it untouched is the sleep detector's gate.
 const END_WINDOW_SECONDS = 60;
@@ -1052,6 +1053,8 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     // when "playing", "waiting" or a new duration arrive.
     const lockSync = () => refreshLockScreen(audio);
     audio.addEventListener("playing", onPlaying);
+    // The one analytics event, once per device and only with consent.
+    const unwatchFirstPlayback = watchFirstSleepPlayback(audio);
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("error", onError);
     // The network gone while an episode saved in full still streams: move to
@@ -1119,6 +1122,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
       audio.removeEventListener("loadedmetadata", onDuration);
       audio.removeEventListener("durationchange", onDuration);
       audio.removeEventListener("playing", onPlaying);
+      unwatchFirstPlayback();
       audio.removeEventListener("ended", onEnded);
       audio.removeEventListener("error", onError);
       window.removeEventListener("offline", onOffline);
