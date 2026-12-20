@@ -38,9 +38,10 @@ export interface RestNight {
    *  later (from the watch) credit what was playing then. Absent on nights
    *  recorded before it was kept. */
   episodes?: NightEpisode[];
-  /** Set when the watch's sleep was matched to this night (detector "hr"):
+  /** Set when the watch's sleep was matched to this night (detector "hr"),
+   *  by the import Sleepcast used to have; no new night gets one:
    *  when it says you fell asleep, ms from night start, even after the audio
-   *  ended; null when it saw no sleep within WATCH_WINDOW_MS. sleptAtMs and
+   *  ended; null when it saw no sleep in the four hours after the start. sleptAtMs and
    *  timeToSleepMs then hold the watch's onset if it came while the night
    *  played, else null. */
   watchSleptAfterMs?: number | null;
@@ -49,8 +50,8 @@ export interface RestNight {
   detectorAtMs?: number;
   /** Sleepcast's own guess (sleptAtMs) from before the watch replaced it. */
   appSleptAtMs?: number | null;
-  /** The night's sleep stages from the watch, set with watchSleptAfterMs
-   *  (watch.ts nightStages). Absent on nights matched before it was kept. */
+  /** The night's sleep stages from the watch, set with watchSleptAfterMs.
+   *  Absent on nights matched before it was kept. */
   watchSleep?: SleepStretch[];
   /** Each burst of touches (RestSession.noteInteraction), ms from night
    *  start. Absent on nights recorded before it was kept; a night revived

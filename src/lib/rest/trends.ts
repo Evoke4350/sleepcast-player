@@ -2,7 +2,7 @@
 // woke, how long you slept, and how that went with what was playing.
 //
 // One sleep can be two nights in the ledger: a 3am re-anchor starts a night
-// of its own, and nightStages stops the first where the second starts. Here
+// of its own, and the import stopped the first where the second starts. Here
 // they are one sleep again, so a re-anchored night isn't counted as a short
 // one.
 

@@ -33,7 +33,6 @@ import { rankedFeeds, evidenceFor, fmtOnsetMinutes } from "../lib/rest/sleepscor
 import type { RestNight } from "../lib/rest/types";
 import { TIMER_PRESETS } from "../lib/timer-presets";
 import { learnedTimer, timedNights, handPickHolds, LEARN_MIN_NIGHTS } from "../lib/rest/learned-timer";
-import { importWatchSleep, describeImport } from "../lib/rest/watch";
 import { Group, ICONS, RowIcon, RowText, SectionChips, SettingRow } from "./SettingsParts";
 import { currentExperiment, assignTonight, endExperiment, experimentResult } from "../lib/rest/experiment";
 import { loadGuide, openGuideToday, putGuideAway, setGuideOn, guideProgress, type GuideToday } from "../lib/guide";
@@ -143,7 +142,6 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
     void storageKept().then(setKept);
   }, [tab]);
   const replaceBtnRef = useRef<HTMLButtonElement>(null);
-  const [watchNote, setWatchNote] = useState<{ text: string; error: boolean } | null>(null);
   const [feedStatuses, setFeedStatuses] = useState<Record<string, FeedStatus>>({});
   const [customUrl, setCustomUrl] = useState("");
   const [customTitle, setCustomTitle] = useState("");
@@ -555,21 +553,6 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
     // Every part of the player reads storage on load: start it again on the
     // restored data rather than patching each piece of state in place.
     window.location.reload();
-  }
-
-  // For Sleepcast on the Home Screen: the Shortcut's link opens Safari, whose
-  // storage is separate, so the Shortcut also copies its data to paste here.
-  async function handleWatchPaste() {
-    setWatchNote(null);
-    let text: string;
-    try {
-      text = await navigator.clipboard.readText();
-    } catch {
-      setWatchNote({ text: "Couldn't read the clipboard. Tap Paste when your phone asks, or open the Shortcut's link instead.", error: true });
-      return;
-    }
-    const r = importWatchSleep(text);
-    setWatchNote({ text: describeImport(r), error: !r.ok });
   }
 
   function startWith(picked: Episode[], wasVaried = false) {
@@ -1466,35 +1449,6 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
               )}
               <p role="alert" className="text-[13px] text-[var(--danger)] empty:hidden">{backupError ?? ""}</p>
               <p role="status" className="text-[13px] text-[var(--ink-3)] empty:hidden">{backupNote ?? ""}</p>
-            </Group>
-
-            <Group id="watch" title="Sleep from your watch" hint="A Shortcut can bring your Apple Watch sleep here each morning, in place of Sleepcast's own guess. It never leaves your phone." padded>
-              <details className="group rounded-xl bg-[var(--raised)] px-3.5 text-[13px] leading-snug text-[var(--ink-2)]">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded font-semibold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
-                  Set up the Shortcut
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[var(--ink-3)] transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-                </summary>
-                <ol className="list-decimal space-y-2 pb-1 pl-5">
-                  <li>In Shortcuts, make a new shortcut and add <b>Find Health Samples</b>. Set Type to Sleep Analysis, and add two filters: Start Date is in the last 1 day, and Value is not In Bed. Sort by Start Date, Latest First, and turn on Limit at 200.</li>
-                  <li>If another sleep app also writes to Health, add the filter Source is your Apple Watch, so each night comes through once.</li>
-                  <li>Add <b>Repeat with Each</b> on the Health Samples.</li>
-                  <li>Inside it, add <b>Text</b>: Repeat Item&apos;s Start Date, then <code>|</code>, then its End Date, then <code>|</code>, then its Value. Set both dates&apos; format to ISO 8601 with the time included.</li>
-                  <li>After the repeat, add <b>Combine Text</b> on Repeat Results, separated by Custom <code>;</code>.</li>
-                  <li>Add <b>Copy to Clipboard</b> with the combined text.</li>
-                  <li>Add <b>URL Encode</b> on the combined text, then <b>Open URLs</b> with <code className="break-all">{typeof window !== "undefined" ? window.location.origin : "https://sleepcast.pro"}/#watch=</code> followed by the encoded text.</li>
-                  <li>To run it every morning, add an Automation in Shortcuts, such as when your wake-up alarm is stopped.</li>
-                </ol>
-                <p className="py-3 text-[var(--ink-3)]">Using the Home Screen app? After the Shortcut runs, open Sleepcast and tap Add from clipboard.</p>
-              </details>
-              <button
-                type="button"
-                onClick={() => { void handleWatchPaste(); }}
-                className={`${softBtn} w-full py-3`}
-              >
-                Add from clipboard
-              </button>
-              <p role="alert" className="text-[13px] text-[var(--danger)] empty:hidden">{watchNote?.error ? watchNote.text : ""}</p>
-              <p role="status" className="text-[13px] text-[var(--ink-3)] empty:hidden">{watchNote && !watchNote.error ? watchNote.text : ""}</p>
             </Group>
 
             <Group id="about" title="About">

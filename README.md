@@ -52,7 +52,8 @@ So:
 > **The Rest tab has been removed.** Where the notes below say the Rest tab
 > shows something (the night's chart, trends, wake checks, experiments, the
 > rested rating, the backup reminder), there is no screen for it now. The
-> rest engine still records each night, the watch import still works, and
+> rest engine still records each night, the watch import has been removed
+> too (see below), and
 > everything stored stays in `localStorage` and in backups. A running
 > experiment can be ended from its card on the Sleep screen.
 
@@ -63,24 +64,14 @@ So:
   browser or a new phone. Sleepcast asks the browser to keep its storage once
   there's a night in it, and the Rest tab reminds you to back up after 5
   nights with no backup, then after every 14 new ones (`src/lib/keep.ts`).
-- **Your watch can say when you actually fell asleep.** An iPhone Shortcut
-  reads Apple Watch sleep from Health and opens `/#watch=…` (or copies it
-  for "Add from clipboard"). The watch's onset replaces the detector's guess
-  for the night it falls in, keeping the guess to grade the detector by
-  (`src/lib/rest/watch.ts`). The data rides after the `#`, so it never
-  reaches the server. Setup steps are in Settings. The night's stages are
-  kept too, and the Rest tab draws them: asleep, woke, awake in the night,
-  REM, Core and Deep, with what played, when you touched the phone and
-  Sleepcast's own guess on the same clock.
-  Over the nights, it shows your typical night, the last two weeks on one
-  clock, and how the shows you fell asleep to compare
-  (`src/lib/rest/trends.ts`). And it checks what wakes you: whether the
-  watch sees you wake soon after a new episode starts, or after the sound
-  stops, more often than chance would explain (`src/lib/rest/wakes.ts`).
-  The watch also tunes Sleepcast's own guess, for nights you don't wear
-  it: the middle difference between the two moves later guesses, when
-  that would have brought past ones closer (`guessAccuracy` in
-  `src/lib/rest/calibrate.ts`).
+- **The Apple Watch import has been removed.** An iPhone Shortcut used to
+  hand Apple Watch sleep to Sleepcast in a `/#watch=…` link or on the
+  clipboard. Nothing reads it now. A Shortcut that still opens the link
+  has its data taken out of the address bar unread, and the Sleep screen
+  says the import is gone (`src/lib/rest/watch.ts`). Nights it had already
+  matched keep the watch's onset and stages, in `localStorage` and in
+  backups, and still count as measured: the learned timer uses them, and
+  they still tune and grade the detector (`src/lib/rest/calibrate.ts`).
 - **Experiments settle which show or timer works.** Pick two shows or two
   timer lengths; each night started from the moon gets one at random, kept
   even, and once both have their nights a rank-sum test says whether the

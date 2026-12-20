@@ -15,7 +15,7 @@ import { ReanchorView } from "./ReanchorView";
 import { shouldGreetGoodbye, markGoodbyeSeen, fmtDuration } from "../lib/rest/surface";
 import { loadNights, loadQuietUntil } from "../lib/rest/ledger";
 import { isQuiet } from "../lib/rest/stepback";
-import { importWatchSleep, watchPayloadFromHash, describeImport } from "../lib/rest/watch";
+import { isRetiredWatchLink, RETIRED_WATCH_NOTE } from "../lib/rest/watch";
 
 interface SessionState {
   pool: Episode[];
@@ -45,8 +45,8 @@ export function AppPlayer() {
   // The section shown when no night plays. Sleep first: it's what the app is
   // opened for, at night.
   const [tab, setTab] = useState<AppTab>("sleep");
-  // What the watch's sleep did, when the page was opened by the Shortcut.
-  // Said on the Sleep tab.
+  // Said on the Sleep tab when the page was opened by the watch Shortcut,
+  // which Sleepcast no longer reads.
   const [watchNote, setWatchNote] = useState<string | null>(null);
   // Now Playing open (a night just started) or collapsed to the mini bar.
   const [expanded, setExpanded] = useState(true);
@@ -85,18 +85,16 @@ export function AppPlayer() {
     if (loadNights().length > 0) void keepStorage();
   }, []);
 
-  // Opened by the watch Shortcut (#watch=…): match its sleep to the nights,
-  // take the data out of the address bar, and say what it did on Sleep.
-  // After settleLive above, so a night whose tab was killed is in the ledger
-  // to be matched.
+  // Opened by the retired watch Shortcut (#watch=…): its Health data is not
+  // read, but it is taken out of the address bar (and so out of history and
+  // anything that records the URL), and Sleep says the import is gone.
   // Also on hashchange: with Sleepcast already open in the tab the link
   // lands in, only the hash changes and nothing reloads.
   useEffect(() => {
     const take = () => {
-      const payload = watchPayloadFromHash(window.location.hash);
-      if (payload === null) return;
+      if (!isRetiredWatchLink(window.location.hash)) return;
       history.replaceState(null, "", window.location.pathname + window.location.search);
-      setWatchNote(describeImport(importWatchSleep(payload), { brief: true }));
+      setWatchNote(RETIRED_WATCH_NOTE);
       setTab("sleep");
     };
     take();

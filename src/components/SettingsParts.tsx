@@ -87,7 +87,6 @@ export const SETTINGS_SECTIONS = [
   { id: "playback", label: "Offline" },
   { id: "hidden", label: "Hidden" },
   { id: "history", label: "Your data" },
-  { id: "watch", label: "Watch" },
   { id: "about", label: "About" },
 ] as const;
 

@@ -29,7 +29,7 @@ function save(nights: RestNight[]): void {
   }
 }
 
-/** Replace the whole ledger (the watch rewriting nights it matched). */
+/** Replace the whole ledger. */
 export function saveNights(nights: RestNight[]): void {
   save(nights);
 }
