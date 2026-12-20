@@ -58,6 +58,12 @@ export class NetworkHold {
     return reloaded;
   }
 
+  /** Holding a night that was playing when the network went: the pause is
+   *  the app's, not the listener's (see pausedAtHold). */
+  get heldFromPlaying(): boolean {
+    return this.pending !== null && this.pausedAtHold === false;
+  }
+
   /** Something played, a new episode started, or the night ended. */
   cancel(): void {
     this.disarm();

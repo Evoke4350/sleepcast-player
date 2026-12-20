@@ -16,6 +16,17 @@ describe("NetworkHold", () => {
     expect(h.resumeNow()).toBe(false); // nothing left pending
   });
 
+  it("says whether it holds a night that was playing", () => {
+    const h = new NetworkHold();
+    expect(h.heldFromPlaying).toBe(false); // not holding
+    h.hold(() => true, false);
+    expect(h.heldFromPlaying).toBe(true);
+    h.cancel();
+    expect(h.heldFromPlaying).toBe(false);
+    h.hold(() => true, true); // the listener had paused already
+    expect(h.heldFromPlaying).toBe(false);
+  });
+
   it("holding again replaces the earlier resume", () => {
     const h = new NetworkHold();
     const first = vi.fn(() => true);

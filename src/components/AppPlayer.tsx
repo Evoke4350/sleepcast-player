@@ -9,13 +9,12 @@ import { reanchorNext } from "../lib/rest/reanchor";
 import { DEFAULT_TIMER_MINUTES } from "../lib/timer-presets";
 import { SleepSetup } from "./SleepSetup";
 import { Player } from "./Player";
-import { RestView } from "./RestView";
 import { keepStorage } from "../lib/keep";
 import { reconcileLive, settleLive } from "../lib/rest/reconcile";
 import { ReanchorView } from "./ReanchorView";
 import { shouldGreetGoodbye, markGoodbyeSeen, fmtDuration } from "../lib/rest/surface";
-import { loadNights, loadQuietUntil, saveQuietUntil, loadStepBackAsked, markStepBackAsked } from "../lib/rest/ledger";
-import { qualifiesForStepBack, isQuiet, quietUntilFrom } from "../lib/rest/stepback";
+import { loadNights, loadQuietUntil } from "../lib/rest/ledger";
+import { isQuiet } from "../lib/rest/stepback";
 import { importWatchSleep, watchPayloadFromHash, describeImport } from "../lib/rest/watch";
 
 interface SessionState {
@@ -46,9 +45,8 @@ export function AppPlayer() {
   // The section shown when no night plays. Sleep first: it's what the app is
   // opened for, at night.
   const [tab, setTab] = useState<AppTab>("sleep");
-  // Each visit to Rest reads the ledger afresh (a night may have ended since).
-  const [restVisit, setRestVisit] = useState(0);
   // What the watch's sleep did, when the page was opened by the Shortcut.
+  // Said on the Sleep tab.
   const [watchNote, setWatchNote] = useState<string | null>(null);
   // Now Playing open (a night just started) or collapsed to the mini bar.
   const [expanded, setExpanded] = useState(true);
@@ -63,8 +61,9 @@ export function AppPlayer() {
   const noteActivityRef = useRef<(() => void) | null>(null);
   // Ends the playing night, set by the Player while it is mounted.
   const endPlayingRef = useRef<(() => void) | null>(null);
-  // Quiet mode: the app has been told to stop nudging for a while.
-  const [quiet, setQuiet] = useState(() => isQuiet(loadQuietUntil(), Date.now()));
+  // Nothing would play and the app ended the night itself: said on the
+  // setup screen, until the next night starts.
+  const [playFailed, setPlayFailed] = useState(false);
   // Read when a night STARTS, not at island mount. AppPlayer mounts once per
   // page load and never remounts between nights, so reading it here meant
   // ticking the box in the drawer had no effect until a full reload — the
@@ -79,30 +78,6 @@ export function AppPlayer() {
 
   const [goodbye] = useState(() => (isQuiet(loadQuietUntil(), Date.now()) ? null : shouldGreetGoodbye(Date.now())));
 
-  // Offer to step back after a long run of falling asleep quickly. Asked at
-  // most once per quiet period — repeatedly raising it would be the nagging
-  // the offer exists to remove.
-  const [stepBack, setStepBack] = useState(() => {
-    const now = Date.now();
-    if (isQuiet(loadQuietUntil(), now)) return false;
-    const asked = loadStepBackAsked();
-    if (asked !== null && isQuiet(quietUntilFrom(asked), now)) return false;
-    return qualifiesForStepBack(loadNights());
-  });
-
-  function goQuiet() {
-    const now = Date.now();
-    saveQuietUntil(quietUntilFrom(now));
-    markStepBackAsked(now);
-    setQuiet(true);
-    setStepBack(false);
-  }
-
-  function stayOn() {
-    markStepBackAsked(Date.now());
-    setStepBack(false);
-  }
-
   // Ask the browser to keep this site's storage (keep.ts), once there's a
   // night in it to keep: Firefox asks the listener, and a prompt on the very
   // first visit, before anything is worth keeping, would make no sense.
@@ -111,7 +86,7 @@ export function AppPlayer() {
   }, []);
 
   // Opened by the watch Shortcut (#watch=…): match its sleep to the nights,
-  // take the data out of the address bar, and show what it did on Rest.
+  // take the data out of the address bar, and say what it did on Sleep.
   // After settleLive above, so a night whose tab was killed is in the ledger
   // to be matched.
   // Also on hashchange: with Sleepcast already open in the tab the link
@@ -122,8 +97,7 @@ export function AppPlayer() {
       if (payload === null) return;
       history.replaceState(null, "", window.location.pathname + window.location.search);
       setWatchNote(describeImport(importWatchSleep(payload), { brief: true }));
-      setRestVisit((n) => n + 1);
-      setTab("rest");
+      setTab("sleep");
     };
     take();
     window.addEventListener("hashchange", take);
@@ -221,6 +195,7 @@ export function AppPlayer() {
     // tapped on a show's page while it plays starts a new one).
     endPlayingRef.current?.();
     setResume(null); // a fresh night, not a revival
+    setPlayFailed(false);
     recordStoredNight(true);
     setExpanded(true);
     setNightKey((k) => k + 1);
@@ -232,6 +207,7 @@ export function AppPlayer() {
   // reload needs before audio can start again.
   function handleResume() {
     if (!live) return;
+    setPlayFailed(false);
     setExpanded(true);
     setNightKey((k) => k + 1);
     applyNightSettings(resumeMode(live)); // (the lean comes with the snapshot)
@@ -247,7 +223,8 @@ export function AppPlayer() {
     setLive(null);
   }
 
-  function handleEnd() {
+  function handleEnd(end?: { gaveUp: boolean }) {
+    setPlayFailed(end?.gaveUp === true);
     setResume(null);
     setSession(null);
     setExpanded(false);
@@ -325,7 +302,15 @@ export function AppPlayer() {
   return (
     <main className={`flex-1 px-4 pt-8 text-[var(--ink-2)] md:pt-24 ${session ? "pb-44 md:pb-32" : "pb-28 md:pb-16"}`}>
       <div className="mx-auto max-w-xl lg:max-w-5xl" inert={Boolean(session) && expanded} onPointerDownCapture={() => noteActivityRef.current?.()}>
+        {playFailed && (
+          <p role="alert" className="mb-6 rounded-2xl bg-[var(--surface)] p-4 text-sm text-[var(--ink)] ring-1 ring-[var(--line)]">
+            Nothing would play: every episode tried failed to load. Check your connection, then start again.
+          </p>
+        )}
         {tab === "sleep" && (<>
+        {watchNote && (
+          <p role="status" className="mb-6 rounded-2xl bg-[var(--surface)] p-4 text-sm text-[var(--ink-2)] ring-1 ring-[var(--line)]">{watchNote}</p>
+        )}
         {live && (
           <div className="mb-6 rounded-2xl bg-[var(--surface)] p-4 ring-1 ring-[var(--line)]">
             <div className="flex items-center gap-3.5">
@@ -366,38 +351,9 @@ export function AppPlayer() {
           </div>
         )}
         </>)}
-        <SleepSetup key={setupKey} onStart={handleStart} tab={tab === "rest" ? null : tab} nightLive={!!session} />
-        {tab === "rest" && (
-          <>
-            <RestView key={restVisit} note={watchNote} />
-          {stepBack && (
-            <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--ink-3)]">Quick lately</p>
-              <p className="mt-1 font-semibold text-[var(--ink)]">You've been falling asleep quickly for a while.</p>
-              <p className="mt-1 text-xs text-[var(--ink-3)]">
-                You might not need us at the moment. We can stop nudging (no 3am
-                check-in, no morning note) and stay out of the way.
-              </p>
-              <div className="mt-3 flex gap-2 text-sm">
-                <button
-                  onClick={goQuiet}
-                  className="rounded-full border border-[var(--ink-4)] px-4 py-1.5 text-[var(--ink)] transition-colors hover:border-[var(--ink-3)]"
-                >
-                  Go quiet for a month
-                </button>
-                <button
-                  onClick={stayOn}
-                  className="rounded-full border border-[var(--line)] px-4 py-1.5 text-[var(--ink-3)] transition-colors hover:border-[var(--ink-4)]"
-                >
-                  Stay as you are
-                </button>
-              </div>
-            </div>
-          )}
-            </>
-        )}
+        <SleepSetup key={setupKey} onStart={handleStart} tab={tab} nightLive={!!session} />
       </div>
-      <TabBar inert={Boolean(session) && expanded} tab={tab} onTab={(t) => { noteActivityRef.current?.(); if (t === "rest") setRestVisit((n) => n + 1); setTab(t); }} />
+      <TabBar inert={Boolean(session) && expanded} tab={tab} onTab={(t) => { noteActivityRef.current?.(); setTab(t); }} />
       {player}
     </main>
   );

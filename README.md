@@ -49,6 +49,13 @@ So:
   (`src/lib/catalog.ts`, which records the checks). A directory search
   mostly turns up generated loops and ten-minute
   clips.
+> **The Rest tab has been removed.** Where the notes below say the Rest tab
+> shows something (the night's chart, trends, wake checks, experiments, the
+> rested rating, the backup reminder), there is no screen for it now. The
+> rest engine still records each night, the watch import still works, and
+> everything stored stays in `localStorage` and in backups. A running
+> experiment can be ended from its card on the Sleep screen.
+
 - **Your history is yours to carry.** Settings → Your history saves one JSON
   file with the feeds, settings, play ledger and every night the rest engine
   has logged, and restores it on another browser (`src/lib/backup.ts`).
@@ -64,7 +71,7 @@ So:
   reaches the server. Setup steps are in Settings. The night's stages are
   kept too, and the Rest tab draws them: asleep, woke, awake in the night,
   REM, Core and Deep, with what played, when you touched the phone and
-  Sleepcast's own guess on the same clock (`src/components/NightChart.tsx`).
+  Sleepcast's own guess on the same clock.
   Over the nights, it shows your typical night, the last two weeks on one
   clock, and how the shows you fell asleep to compare
   (`src/lib/rest/trends.ts`). And it checks what wakes you: whether the

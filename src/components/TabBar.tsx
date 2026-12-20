@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-// The app's four sections: along the bottom as a phone app has them, and
+// The app's three sections: along the bottom as a phone app has them, and
 // along the top on a wider screen.
-export type AppTab = "podcasts" | "sleep" | "rest" | "settings";
+export type AppTab = "podcasts" | "sleep" | "settings";
 
-const TABS: { id: AppTab; label: string; icon: ReactNode }[] = [
+export const TABS: { id: AppTab; label: string; icon: ReactNode }[] = [
   {
     id: "podcasts",
     label: "Podcasts",
@@ -27,15 +27,6 @@ const TABS: { id: AppTab; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    id: "rest",
-    label: "Rest",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-        <path d="M5 20V12M12 20V5M19 20v-9" />
-      </svg>
-    ),
-  },
-  {
     id: "settings",
     label: "Settings",
     icon: (
@@ -54,7 +45,7 @@ export function TabBar({ tab, onTab, inert }: { tab: AppTab; onTab: (t: AppTab) 
       inert={inert}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--ground)] pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] pt-1.5 md:bottom-auto md:top-0 md:border-b md:border-t-0 md:pb-0 md:pt-[env(safe-area-inset-top,0px)]"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-4 md:flex md:h-14 md:max-w-3xl md:items-center md:gap-1 md:px-6 lg:max-w-[calc(64rem+2rem)] lg:px-4">
+      <div className="mx-auto grid max-w-lg grid-cols-3 md:flex md:h-14 md:max-w-3xl md:items-center md:gap-1 md:px-6 lg:max-w-[calc(64rem+2rem)] lg:px-4">
         {/* On a wide screen the bar runs along the top, as a site's does, so
             it carries the name; a phone's bottom bar has no room for it. */}
         <span className="font-serif-display hidden text-xl text-[var(--ink)] md:mr-auto md:block">sleepcast</span>

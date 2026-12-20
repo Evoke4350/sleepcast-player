@@ -9,7 +9,7 @@ import { formatTime, feedVolume, secondsToEnd } from "../lib/engine";
 import { getPlays, recordHeardPlay, loadBlocked, loadSpeed, saveSpeed, saveLive, noteSounded, SNAPSHOT_EVERY_TICKS, counterAfterStartSnapshot, rememberPosition, forgetPosition, blockEpisode } from "../lib/store";
 import { NetworkHold, isOffline } from "../lib/network-hold";
 import { SeekEnforcer, type SeekHooks } from "../lib/seek-enforcer";
-import { mediaTransport, rearmsWatchdogOnTap } from "../lib/media/transport";
+import { clockFollows, isPlayingThrough, mediaTransport, playbackStatus, rearmsWatchdogOnTap, staysPausedOnNext, type PlaybackTrouble, type Transport } from "../lib/media/transport";
 import { barPosition, DurationLatch, remainingOf, shortOfEnd, spanOf } from "../lib/duration";
 import { heardDelta } from "../lib/heard";
 import { nextSpeed, realSeconds, speedLabel } from "../lib/speed";
@@ -48,7 +48,8 @@ export interface PlayerProps {
   skipIntroByFeedId: Record<string, number>;
   feedTitles: Record<string, string>;
   artworkByFeedId: Record<string, string>;
-  onEnd: () => void;
+  /** `gaveUp`: the app ended the night because nothing would play. */
+  onEnd: (end?: { gaveUp: boolean }) => void;
   // Present when reviving a night after a reload: start from this episode at
   // this position with this much time left, instead of a fresh spin + timer.
   resume?: ResumeDescriptor | null;
@@ -84,6 +85,11 @@ const LOCK_RETRY_MS = 10_000;
  *  extrapolates at it) and a new load (loadstart, which clears
  *  the last episode's scrubber until the new length is known). */
 const LOCK_SYNC_EVENTS = ["play", "pause", "playing", "waiting", "seeked", "loadedmetadata", "durationchange", "ratechange", "loadstart"] as const;
+
+/** Element events after which the clock and the status line re-read the
+ *  transport (followSound): a stall, data arriving, a seek landing, a new
+ *  load. ("play", "pause" and "playing" have their own handlers.) */
+const SOUND_EVENTS = ["waiting", "stalled", "canplay", "seeked", "loadstart"] as const;
 
 function PlayIcon({ big = false }: { big?: boolean }) {
   return <svg viewBox="0 0 24 24" fill="currentColor" className={big ? "h-7 w-7" : "h-4 w-4"} aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
@@ -196,6 +202,13 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
   const [playedIds, playedIdsRef, setPlayed] = useStateRef<ReadonlySet<string>>(new Set());
   const [countdown, setCountdown] = useState(timerMinutes * 60);
   const [paused, setPaused] = useState(false);
+  // What the element is doing, for the status line (see followSound), and
+  // whether this episode has sounded yet (a first load, or a stall).
+  const [transport, setTransport] = useState<Transport>("buffering");
+  const [epStarted, setEpStarted] = useState(false);
+  // Why nothing sounds when it isn't the listener's pause: state for the
+  // status line, ref for handleNext.
+  const [trouble, troubleRef, setTrouble] = useStateRef<PlaybackTrouble | null>(null);
   // The night's total length: state for the ring, ref for snapshots, one setter.
   const [totalSeconds, totalSecondsRef, setTotalSeconds] = useStateRef(timerMinutes * 60);
   const [epPos, setEpPos] = useState<{ cur: number; dur: number } | null>(null);
@@ -227,10 +240,12 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
   useEffect(() => { modeRef.current = mode; }, [mode]);
   useEffect(() => { feedTrimRef.current = feedTrim; }, [feedTrim]);
 
-  function playEpisode(ep: Episode, startAt = 0) {
+  /** `staysPaused`: load it without playing (Next on a paused night). */
+  function playEpisode(ep: Episode, startAt = 0, { staysPaused = false }: { staysPaused?: boolean } = {}) {
     const audio = audioRef.current;
     if (!audio) return;
 
+    setTrouble(null); // the last episode's; a failure site says so after this
     setNowPlaying({ id: ep.id, title: ep.title, feedId: ep.feedId });
     setPlayed(new Set(playedIdsRef.current).add(ep.id));
     currentFeedRef.current = ep.feedId;
@@ -262,8 +277,17 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     // skip's, whatever the element reads if its seek is dropped later.
     skipRef.current = stillAtStart(startAt, skipSec) ? skipSec : null;
 
-    watchRef.current = { src: ep.url, at: Date.now() };
-    playOrWait(audio);
+    if (staysPaused) {
+      // Loaded, not asked to play: no watchdog (nothing is stuck), and the
+      // clock stays as the pause froze it. Resume starts it (askForSound).
+      watchRef.current = null;
+      freezeClock();
+      setPaused(true);
+    } else {
+      watchRef.current = { src: ep.url, at: Date.now() };
+      playOrWait(audio);
+    }
+    followSound(audio);
     // An episode is no longer "heard" the instant it starts — heardTick records
     // it once HEARD_SEC of real playback has accumulated, so a track skipped
     // after three seconds stays in the pool.
@@ -341,6 +365,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     freezeClock();
     audio.pause();
     setPaused(true);
+    setTrouble("offline");
     netHoldRef.current.hold(
       () => {
         // Not into a night that has ended or moved on.
@@ -470,6 +495,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
         // night they slept through when nothing ever played.
         freezeClock();
         setPaused(true);
+        setTrouble("refused");
         syncLockScreen(); // no "pause" event either
       }
     });
@@ -521,6 +547,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
   function askForSound() {
     const audio = audioRef.current;
     if (!audio) return;
+    setTrouble(null); // a new try; a hold or a refusal says so again
     // Held for the network: this retries the reload (see NetworkHold).
     if (netHoldRef.current.resumeNow(true)) return;
     // An episode that hasn't played yet gets its watchdog back (a pause of a
@@ -541,6 +568,33 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     }
   }
 
+  /** Sound again: the countdown runs from the time parked. */
+  function thawClock() {
+    if (pausedRemainingMsRef.current !== null) {
+      endTimeRef.current = Date.now() + pausedRemainingMsRef.current;
+      pausedRemainingMsRef.current = null;
+    }
+  }
+
+  /** The clock and the status line follow the sound (clockFollows): the
+   *  timer holds while an episode loads or stalls, and runs when it plays.
+   *  From the element's events, and from every tick as the backstop. */
+  function followSound(audio: HTMLAudioElement) {
+    const t = mediaTransport(audio);
+    const follow = clockFollows(t);
+    if (follow === "hold") freezeClock();
+    else if (follow === "run") thawClock();
+    // Shown without a seek inside the buffer, which is over in a moment.
+    setTransport(t === "buffering" && isPlayingThrough(audio) ? "playing" : t);
+    setEpStarted(epPlayedRef.current);
+  }
+
+  /** The episode just left failed, and another is being tried: said, if the
+   *  night is still on (the failure may have ended it). */
+  function noteSkipped() {
+    if (tickHandleRef.current !== null) setTrouble("skipped");
+  }
+
   /** What the next episode can be, or null when nothing can play. */
   function nextChoices(): Episode[] | null {
     // Exclude what is playing now. The ledger only records an episode after
@@ -558,13 +612,14 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     return pickNextEpisode(choices, getPlays(), Math.random, shuffle.weightOf);
   }
 
-  function playNext() {
+  /** `staysPaused`: the listener's Next on a paused night (handleNext). */
+  function playNext({ staysPaused = false }: { staysPaused?: boolean } = {}) {
     // Asked for by name first (upnext.ts): not one blocked since, nor the
     // one playing.
     const queued = takeUpNext(new Set([...loadBlocked(), currentEpRef.current?.id ?? ""]));
     if (queued) {
       setUpNext(loadUpNext());
-      playEpisode(queued);
+      playEpisode(queued, 0, { staysPaused });
       return;
     }
     const choices = nextChoices();
@@ -577,7 +632,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     // door no feed is playable): end rather than keep playing the one the
     // listener said "never again" to, or fake-play silence. Not a give-up:
     // attachment only happens after something has played.
-    if (ep) playEpisode(ep);
+    if (ep) playEpisode(ep, 0, { staysPaused });
     else endSession("ended");
   }
 
@@ -652,7 +707,16 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     setBlockedTonight((prev) => new Set(prev).add(ep.id));
     showToast("Never again");
     restRef.current?.noteInteraction();
-    playNext();
+    listenerNext();
+  }
+
+  /** The listener moving on (Next, Never again): a night they paused stays
+   *  paused on the next episode. Where the app did the pausing (a refused
+   *  autoplay, a hold for the network), the tap asks for sound. */
+  function listenerNext() {
+    const audio = audioRef.current;
+    const pausedByApp = troubleRef.current === "refused" || netHoldRef.current.heldFromPlaying;
+    playNext({ staysPaused: audio !== null && staysPausedOnNext(audio, pausedByApp) });
   }
 
   /** Snapshot the night; whether it wrote one. */
@@ -704,8 +768,9 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     if (!r || pausedRemainingMsRef.current !== null || tickHandleRef.current === null) return;
     // pausedRemainingMsRef is only set in minutes mode. In one-episode and
     // all-night a pause kept feeding quiet ticks, and with the episode near
-    // its end (atEnd) the detector could infer sleep during a pause.
-    if (audioRef.current?.paused) return;
+    // its end (atEnd) the detector could infer sleep during a pause. The
+    // same for a stall or a load: silence is no evidence of sleep.
+    if (audioRef.current && mediaTransport(audioRef.current) !== "playing") return;
     if (Date.now() - lastRestTickRef.current < 15_000) return;
     lastRestTickRef.current = Date.now();
     // The detector's gate is an unattended end (the night's last minute), so
@@ -752,6 +817,9 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     const audio = audioRef.current;
     if (!audio) return;
 
+    // Before the time left is read: a stall no event reported holds it.
+    followSound(audio);
+
     // In one-episode and all-night modes there is no timer to run down, so the
     // countdown is Infinity (one-episode ends with the episode; see onEnded).
     const kind = modeRef.current.kind;
@@ -787,7 +855,10 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     if (w && Date.now() - w.at > 25_000) {
       watchRef.current = null;
       if (isOffline()) holdForNetwork();
-      else if (!countFailure()) playNext();
+      else if (!countFailure()) {
+        playNext();
+        noteSkipped();
+      }
       // Everything below concerns the episode just replaced (or the night just
       // ended).
       return;
@@ -858,7 +929,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     // onPause nor the lock-screen listener runs for it.
     clearAllLockScreen();
 
-    onEndRef.current();
+    onEndRef.current({ gaveUp });
   }
 
   // Start session on mount
@@ -897,13 +968,11 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
       persistLive(); // capture the pause with its frozen remaining time
     };
 
-    // play handler: recompute endTime from frozen remaining
+    // play handler: asked to play, which is not yet sound. The clock thaws
+    // when it is (followSound): at once for buffered audio, else on "playing".
     const onPlay = () => {
       setPaused(false);
-      if (pausedRemainingMsRef.current !== null) {
-        endTimeRef.current = Date.now() + pausedRemainingMsRef.current;
-        pausedRemainingMsRef.current = null;
-      }
+      followSound(audio);
     };
 
     const onEnded = () => {
@@ -927,7 +996,11 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
       hasEverPlayedRef.current = true;
       epPlayedRef.current = true;
       triedEpRef.current = noteSounded(triedEpRef.current, currentEpRef.current);
+      setTrouble(null);
+      followSound(audio);
     };
+    // A stall, its end, a seek landing, a new load: the clock follows.
+    const onSound = () => followSound(audio);
 
     const onError = () => {
       // Offline, first: a network drop says nothing about this enclosure or
@@ -944,12 +1017,16 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
         // Counted like the watchdog's stuck tracks. Uncounted, a pool whose
         // sources all fail at once (network gone at 2am, every enclosure a
         // 404) switched tracks forever, since onPlaying never resets anything.
-        if (!countFailure()) playNext();
+        if (!countFailure()) {
+          playNext();
+          noteSkipped();
+        }
       }
     };
 
     audio.addEventListener("pause", onPause);
     audio.addEventListener("play", onPlay);
+    for (const ev of SOUND_EVENTS) audio.addEventListener(ev, onSound);
     // heardTick first: it notes the position, which tick (the stop, the bar)
     // and restTick then read fresh.
     audio.addEventListener("timeupdate", heardTick); // accumulates real playback for the play ledger
@@ -1033,6 +1110,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
       if (holdTimerRef.current) clearInterval(holdTimerRef.current);
       audio.removeEventListener("pause", onPause);
       audio.removeEventListener("play", onPlay);
+      for (const ev of SOUND_EVENTS) audio.removeEventListener(ev, onSound);
       audio.removeEventListener("timeupdate", tickGuarded);
       audio.removeEventListener("timeupdate", restTick);
       audio.removeEventListener("timeupdate", heardTick);
@@ -1262,7 +1340,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
     restRef.current?.noteInteraction();
     const leaving = currentEpRef.current;
     if (leaving) restRef.current?.noteSkip(leaving.feedId);
-    playNext();
+    listenerNext();
   }
 
   const countdownStr = formatTime(countdown);
@@ -1274,6 +1352,8 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
   const nowShow = nowPlaying ? (feedTitles[nowPlaying.feedId] ?? "") : "";
   const epPct = epPos ? Math.min(100, (epPos.cur / epPos.dur) * 100) : 0;
   const spread = pool.filter((e) => !blockedTonight.has(e.id));
+  // What to say while no sound is coming (loading, a stall, a hold).
+  const status = nowPlaying ? playbackStatus(transport, epStarted, trouble) : null;
 
   // Ending this night from outside (another night started), always through
   // this render's endSession.
@@ -1305,6 +1385,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
       <audio ref={audioRef} preload="none" />
       {/* Notes like "skipped the intro" read out, whichever view is up. */}
       <div role="status" className="sr-only">{toast}</div>
+      <div role="status" className="sr-only">{status?.text ?? ""}</div>
 
       {/* Collapsed: a mini bar above the tabs (at the foot of a wide screen,
           where the tabs run along the top), so the shows can be browsed
@@ -1318,7 +1399,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
               <span className="min-w-0">
                 <span className="block truncate text-[13.5px] font-semibold text-[var(--ink)]">{nowPlaying?.title ?? "Loading…"}</span>
                 <span className="block truncate text-xs text-[var(--ink-3)]">
-                  {nowPlaying ? (feedTitles[nowPlaying.feedId] ?? "") : ""}
+                  {status ? status.text : nowPlaying ? (feedTitles[nowPlaying.feedId] ?? "") : ""}
                   {" · "}
                   <b className="font-bold text-[var(--accent-text)]">{timerLabel}</b>
                 </span>
@@ -1365,6 +1446,13 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
                 <div className="min-w-0 flex-1">
                   <h2 className="line-clamp-2 text-[22px] font-extrabold leading-tight tracking-tight text-[var(--ink)]">{nowPlaying?.title ?? "Loading…"}</h2>
                   <div className="mt-1 truncate text-[15px] text-[var(--ink-2)]">{nowShow}</div>
+                  {/* Read out by the status region above. */}
+                  {status && (
+                    <p aria-hidden="true" className="mt-1.5 flex items-center gap-2 text-[13px] font-semibold text-[var(--accent-text)]">
+                      {status.busy && <span className="inline-block h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />}
+                      {status.text}
+                    </p>
+                  )}
                 </div>
                 {/* The only per-episode negative control. Disabling a whole feed
                     used to be the only way to escape one jarring episode. */}
@@ -1444,7 +1532,7 @@ export function Player({ pool, timerMinutes, mode, feedTrim, saveAhead = false, 
                 </div>
                 <p className="text-[13px] text-[var(--ink-3)]">
                   {mode.kind === "minutes"
-                    ? "Stops when the timer runs out. Add time up to three times a night."
+                    ? `${transport === "playing" ? "Stops when the timer runs out." : "On hold until the sound plays."} Add time up to three times a night.`
                     : mode.kind === "one-episode"
                       ? "Stops at the end of this episode."
                       : "Plays on until you end it."}

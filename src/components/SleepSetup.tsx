@@ -29,12 +29,13 @@ import { beacon } from "../lib/beacon";
 import type { Episode } from "../lib/engine";
 import { loadNights, setSelfLabel } from "../lib/rest/ledger";
 import { recordFalsePositive } from "../lib/rest/calibrate";
-import { rankedFeeds, evidenceFor, fmtOnsetMinutes, pluralNights } from "../lib/rest/sleepscore";
+import { rankedFeeds, evidenceFor, fmtOnsetMinutes } from "../lib/rest/sleepscore";
 import type { RestNight } from "../lib/rest/types";
 import { TIMER_PRESETS } from "../lib/timer-presets";
 import { learnedTimer, timedNights, handPickHolds, LEARN_MIN_NIGHTS } from "../lib/rest/learned-timer";
 import { importWatchSleep, describeImport } from "../lib/rest/watch";
-import { currentExperiment, assignTonight, experimentResult } from "../lib/rest/experiment";
+import { Group, ICONS, RowIcon, RowText, SectionChips, SettingRow } from "./SettingsParts";
+import { currentExperiment, assignTonight, endExperiment, experimentResult } from "../lib/rest/experiment";
 import { keptTimer, dropKeptTimer } from "../lib/rest/kept-timer";
 import { needsFetch } from "../lib/feed-status";
 import { pickNextEpisode, HEARD_SEC } from "../lib/plays";
@@ -83,63 +84,8 @@ export interface SleepSetupProps {
   ) => void;
 }
 
-/** One setting: a title, a line on what it does, and its switch. */
-/** A settings group: a heading over a card of rows, as on a phone's own
- *  settings screen. */
-function Group({ id, title, children, padded = false }: { id: string; title: string; children: React.ReactNode; padded?: boolean }) {
-  return (
-    <section aria-labelledby={`group-${id}`} className="space-y-2">
-      <h2 id={`group-${id}`} className="px-1 text-lg font-bold tracking-tight text-[var(--ink)]">{title}</h2>
-      <div className={`rounded-2xl bg-[var(--surface)] ring-1 ring-[var(--line)] ${padded ? "space-y-3 p-4" : "divide-y divide-[var(--line)] px-4"}`}>{children}</div>
-    </section>
-  );
-}
-
-/** A row's icon: a small tile, so the rows scan by shape before words. */
-function RowIcon({ d }: { d: string }) {
-  return (
-    <span aria-hidden="true" className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--raised)] text-[var(--accent-text)]">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><path d={d} /></svg>
-    </span>
-  );
-}
-
 /** Hidden episodes listed before "Show all". */
 const HIDDEN_SHOWN = 6;
-
-const ICONS = {
-  favor: "M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5",
-  learn: "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1",
-  custom: "M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9",
-  saveAhead: "M12 4v11M7 10l5 5 5-5M5 20h14",
-  hidden: "M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.4 10.4 0 0 1 21 12a11 11 0 0 1-2.7 3.5M6.6 6.6A11 11 0 0 0 3 12a10.4 10.4 0 0 0 14.1 4.6",
-  appearance: "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM12 3v18M12 7h4M12 11h5M12 15h4",
-  privacy: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
-};
-
-function SettingRow({ id, title, icon, checked, disabled = false, onChange, children }: {
-  id: string; title: string; icon: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void; children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-start gap-3 py-3.5">
-      <RowIcon d={icon} />
-      <label htmlFor={`setting-${id}`} className="flex-1 space-y-0.5">
-        <span className="block font-semibold text-[var(--ink)]">{title}</span>
-        <span className="block text-[12.5px] leading-snug text-[var(--ink-3)]">{children}</span>
-      </label>
-      <button
-        id={`setting-${id}`}
-        role="switch"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40 ${checked ? "bg-[var(--accent)]" : "bg-[var(--raised)] ring-1 ring-inset ring-[var(--control)]"}`}
-      >
-        <span className={`absolute left-[3px] top-[3px] h-[22px] w-[22px] rounded-full shadow transition-transform ${checked ? "translate-x-5 bg-white" : "bg-[var(--control)]"}`} />
-      </button>
-    </div>
-  );
-}
 
 function fmtBackupDate(ms: number): string {
   return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -173,8 +119,8 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
   const [pendingRestore, setPendingRestore] = useState<{ backup: Backup; summary: BackupSummary } | null>(null);
   const [backedUpAt, setBackedUpAt] = useState<number | null>(() => lastBackedUpAt());
   const [kept, setKept] = useState(false);
-  // Setup stays mounted across tabs, and the Rest tab can save a backup:
-  // read both afresh each time Settings opens.
+  // Setup stays mounted across tabs: read both afresh each time Settings
+  // opens.
   useEffect(() => {
     if (tab !== "settings") return;
     setBackedUpAt(lastBackedUpAt());
@@ -227,7 +173,7 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
 
   // The timer learned from the nights, and "your timer" (kept-timer.ts, an
   // experiment's winner you kept), read again on coming to this tab (an
-  // experiment ends on Rest). Tonight's is your timer, else the learned one
+  // experiment may have ended). Tonight's is your timer, else the learned one
   // if learning is on, unless a timer was picked by hand for tonight.
   const [keptRead, rereadKept] = useReducer((n: number) => n + 1, 0);
   // The show page reads played, positions and blocked fresh each render;
@@ -276,15 +222,16 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
   const usingLearned = auto !== null && appState.settings.mode.kind === "minutes" && !handPickHolds(appState.settings.timerPickedAt, Date.now());
   const timerMinutes = usingLearned && auto !== null ? auto : appState.settings.timerMinutes;
   // A running experiment gives the next ordinary night (the moon) one of its
-  // two sides (lib/rest/experiment.ts). Read again on coming to this tab (an
-  // experiment is started from Rest) and after each start.
+  // two sides (lib/rest/experiment.ts). Read again on coming to this tab, after
+  // each start, and when it is ended from its card (experimentEnded).
   const experimentNight = useRef<PlayMode | null>(null);
+  const [experimentEnded, setExperimentEnded] = useState(0);
   const experimentTonight = useMemo(() => {
     const e = currentExperiment();
     if (!e || experimentResult(e, loadNights()).done) return null;
     return e.arms[e.next];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [goldenPending, tab]);
+  }, [goldenPending, tab, experimentEnded]);
 
   /** An on/off setting, saved. */
   function setFlag(key: "favorWhatWorks", on: boolean) {
@@ -935,6 +882,14 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
                     {experimentTonight.kind === "show" && !enabledFeeds.some((f) => f.id === experimentTonight.feedId)
                       ? " Turn it on in Podcasts for tonight to count."
                       : ""}
+                    {/* The only place left to stop one: the screen that ran
+                        experiments is gone. Its nights stay in the ledger. */}
+                    <button
+                      onClick={() => { endExperiment(); setExperimentEnded((n) => n + 1); }}
+                      className="ml-1 font-semibold text-[var(--ink)] underline decoration-[var(--line)] underline-offset-4"
+                    >
+                      End experiment
+                    </button>
                   </p>
                 </div>
               )}
@@ -1265,30 +1220,71 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
           </div>
           );
         })()}
-        {tab === "settings" && (
+        {tab === "settings" && (() => {
+          const stored = summarizeStored();
+          const showTitles: Record<string, string> = {};
+          for (const f of appState.feeds) showTitles[f.id] = f.title;
+          // "Never again" from the show page or the player: the only place
+          // an episode comes back once the undo has gone.
+          const hidden = loadHidden(Object.values(feedStatuses).flatMap((s) => s.episodes), showTitles);
+          const shownHidden = allHidden ? hidden : hidden.slice(0, HIDDEN_SHOWN);
+          const softBtn = "rounded-full bg-[var(--raised)] text-sm font-bold text-[var(--ink)] hover:bg-[var(--line)]";
+          return (
           <div className="space-y-6 pb-8">
-            <h1 className="text-3xl font-extrabold tracking-tight text-[var(--ink)]">Settings</h1>
+            <header className="space-y-1">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[var(--ink)]">Settings</h1>
+              <p className="text-sm text-[var(--ink-3)]">Changes are saved as you make them, on this device only.</p>
+            </header>
 
-            {/* Where a phone's settings show your account: there is none, so
-                what this device holds, and whether it's backed up. */}
-            <div className="flex items-center gap-4 rounded-2xl bg-[var(--surface)] p-4 ring-1 ring-[var(--line)]">
-              <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-3xl leading-none text-[var(--accent-ink)]">☾</span>
-              <div className="min-w-0 flex-1">
-                <p className="text-lg font-bold tracking-tight text-[var(--ink)]">This device</p>
-                <p className="text-[13px] text-[var(--ink-3)]">
-                  {`${appState.feeds.length} ${appState.feeds.length === 1 ? "show" : "shows"}, ${pluralNights(summarizeStored().nights)} · ${backedUpAt ? `backed up ${fmtBackupDate(backedUpAt)}` : "not backed up yet"}`}
-                </p>
+            <SectionChips />
+
+            {/* Two columns on a wide screen: how a night plays, then what
+                this device holds. One column on a phone, in that order. */}
+            <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+            <div className="space-y-8">
+            <Group id="timer" title="Sleep timer" hint="How long a night plays before it stops.">
+              <SettingRow
+                id="learn-timer"
+                icon={ICONS.learn}
+                title="Learn my timer"
+                checked={learnOn}
+                onChange={(on) => updateAndSave({ ...appState, settings: { ...appState.settings, learnTimer: on } })}
+              >
+                Sets the timer from how long you usually take to fall asleep.
+              </SettingRow>
+              {/* A custom timer is the long tail of the timer presets. */}
+              <div className="flex items-center gap-3 py-3.5">
+                <RowIcon d={ICONS.custom} />
+                <label htmlFor="custom-minutes" className="min-w-0 flex-1 cursor-pointer space-y-0.5">
+                  <RowText id="custom-minutes" title="Custom timer">
+                    {mode.kind === "minutes" ? `Now ${timerMinutes} min.` : "Any length, in minutes."}
+                    {` Between ${TIMER_MIN} and ${TIMER_MAX}.`}
+                  </RowText>
+                </label>
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <input
+                    id="custom-minutes"
+                    type="number"
+                    inputMode="numeric"
+                    min={TIMER_MIN}
+                    max={TIMER_MAX}
+                    value={customMinutes || (mode.kind === "minutes" && !isPreset && !usingLearned ? timerMinutes : "")}
+                    placeholder="—"
+                    onChange={(e) => handleCustomMinutes(e.target.value)}
+                    // Saved values are clamped (3 saves 5, 600 saves 480). While
+                    // typing, the box keeps what's typed so "3" can become "30";
+                    // on leaving it, it shows what was actually saved.
+                    onBlur={() => setCustomMinutes("")}
+                    className="h-11 w-16 rounded-xl border border-[var(--control)] bg-[var(--raised)] px-2 text-center text-base tabular-nums text-[var(--ink)] placeholder:text-[var(--ink-4)] focus:border-[var(--accent)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    aria-labelledby="custom-minutes-title"
+                    aria-describedby="custom-minutes-about"
+                  />
+                  <span aria-hidden="true" className="text-sm font-semibold text-[var(--ink-3)]">min</span>
+                </span>
               </div>
-              <button onClick={handleBackup} className="hidden shrink-0 rounded-full bg-[var(--raised)] px-4 py-2 text-sm font-bold text-[var(--ink)] hover:bg-[var(--line)] sm:block">
-                Back up
-              </button>
-            </div>
+            </Group>
 
-            {/* Two columns on a wide screen: what the app does, then the
-                watch and the backup. */}
-            <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
-            <div className="space-y-6">
-            <Group id="shuffle" title="Shuffle">
+            <Group id="shuffle" title="Shuffle" hint="What gets picked when you tap the moon.">
               {/* The shuffle leaning on the sleep scores, off unless asked
                   for: a pool that narrows on its own is hard to notice going
                   wrong, so the listener chooses it knowingly, and off is the
@@ -1302,94 +1298,9 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
               >
                 Plays the shows you fall asleep to a bit more often. Nothing is ruled out.
               </SettingRow>
-              {/* "Never again" from the show page or the player: the only
-                  place an episode comes back once the undo has gone. */}
-              {(() => {
-                const showTitles: Record<string, string> = {};
-                for (const f of appState.feeds) showTitles[f.id] = f.title;
-                const hidden = loadHidden(Object.values(feedStatuses).flatMap((s) => s.episodes), showTitles);
-                const shown = allHidden ? hidden : hidden.slice(0, HIDDEN_SHOWN);
-                return (
-                  <div className="py-3.5">
-                    <div className="flex items-start gap-3">
-                      <RowIcon d={ICONS.hidden} />
-                      <div className="flex-1 space-y-0.5">
-                        <span className="block font-semibold text-[var(--ink)]">Hidden episodes</span>
-                        <span className="block text-[12.5px] leading-snug text-[var(--ink-3)]">
-                          {hidden.length === 0
-                            ? "None. “Never again” on an episode puts it here."
-                            : `${hidden.length === 1 ? "One episode" : `${hidden.length} episodes`} never play. Unhide one to let it back in.`}
-                        </span>
-                      </div>
-                    </div>
-                    {hidden.length > 0 && (
-                      <ul className="mt-2 divide-y divide-[var(--line)] pl-11">
-                        {shown.map((h) => (
-                          <li key={h.id} className="flex items-center gap-3 py-2">
-                            <span className="min-w-0 flex-1">
-                              <span className={`block truncate text-sm ${h.unknown ? "italic text-[var(--ink-3)]" : "text-[var(--ink)]"}`}>{h.title}</span>
-                              {h.show && <span className="block truncate text-[12px] text-[var(--ink-3)]">{h.show}</span>}
-                            </span>
-                            <button
-                              onClick={() => { unblockEpisode(h.id); redrawShows(); }}
-                              className="shrink-0 rounded-full bg-[var(--raised)] px-3 py-1 text-[13px] font-bold text-[var(--ink)] hover:bg-[var(--line)]"
-                            >
-                              Unhide
-                            </button>
-                          </li>
-                        ))}
-                        {hidden.length > HIDDEN_SHOWN && (
-                          <li className="py-2">
-                            <button onClick={() => setAllHidden((v) => !v)} className="text-[13px] font-semibold text-[var(--accent-text)] hover:underline">
-                              {allHidden ? "Show fewer" : `Show all ${hidden.length}`}
-                            </button>
-                          </li>
-                        )}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })()}
             </Group>
 
-            <Group id="timer" title="Sleep timer">
-              <SettingRow
-                id="learn-timer"
-                icon={ICONS.learn}
-                title="Learn my timer"
-                checked={learnOn}
-                onChange={(on) => updateAndSave({ ...appState, settings: { ...appState.settings, learnTimer: on } })}
-              >
-                Sets the timer from how long you usually take to fall asleep.
-              </SettingRow>
-              {/* A custom timer is the long tail of the timer presets. */}
-              <div className="flex items-center gap-3 py-3.5">
-                <RowIcon d={ICONS.custom} />
-                <label htmlFor="custom-minutes" className="flex-1 space-y-0.5">
-                  <span className="block font-semibold text-[var(--ink)]">Custom timer</span>
-                  <span className="block text-[12.5px] text-[var(--ink-3)]">
-                    {mode.kind === "minutes" ? `Now ${timerMinutes} min.` : "Any length, in minutes."}
-                  </span>
-                </label>
-                <input
-                  id="custom-minutes"
-                  type="number"
-                  min={TIMER_MIN}
-                  max={TIMER_MAX}
-                  value={customMinutes || (mode.kind === "minutes" && !isPreset && !usingLearned ? timerMinutes : "")}
-                  placeholder="min"
-                  onChange={(e) => handleCustomMinutes(e.target.value)}
-                  // Saved values are clamped (3 saves 5, 600 saves 480). While
-                  // typing, the box keeps what's typed so "3" can become "30";
-                  // on leaving it, it shows what was actually saved.
-                  onBlur={() => setCustomMinutes("")}
-                  className="w-20 rounded-full border border-[var(--line)] bg-[var(--raised)] px-2 py-2 text-center text-base text-[var(--ink)] placeholder:text-[var(--ink-4)] focus:border-[var(--accent)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                  aria-label="Custom timer minutes"
-                />
-              </div>
-            </Group>
-
-            <Group id="playback" title="Playback">
+            <Group id="playback" title="Offline" hint="Nothing downloads unless you ask for it.">
               <SettingRow
                 id="save-ahead"
                 icon={ICONS.saveAhead}
@@ -1399,79 +1310,99 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
               >
                 Downloads tonight&apos;s current and next episode in full, on Wi-Fi or cellular, so a dropped connection doesn&apos;t stop playback.
               </SettingRow>
-              <p className="py-3 text-[12.5px] text-[var(--ink-3)]">
-                {`Nothing downloads unless this is on, a show keeps its latest episodes (open it in Podcasts), or you save an episode by hand.${storageUsed === null ? "" : ` Sleepcast is using ${storageUsed} on this device.`}`}
-              </p>
+              <div className="flex items-start gap-3 py-3.5">
+                <RowIcon d={ICONS.storage} />
+                <span className="min-w-0 flex-1 space-y-0.5">
+                  <RowText id="storage" title="Storage used">
+                    Episodes are also kept when a show keeps its latest (open it in Podcasts) or you save one by hand.
+                  </RowText>
+                </span>
+                {storageUsed !== null && (
+                  <span className="mt-0.5 shrink-0 text-sm font-bold tabular-nums text-[var(--ink)]">{storageUsed}</span>
+                )}
+              </div>
             </Group>
 
-            <Group id="about" title="About">
-              <div className="flex items-center gap-3 py-3.5">
-                <RowIcon d={ICONS.appearance} />
-                <span className="flex-1 space-y-0.5">
-                  <span className="block font-semibold text-[var(--ink)]">Appearance</span>
-                  <span className="block text-[12.5px] text-[var(--ink-3)]">Follows your phone.</span>
-                </span>
-              </div>
-              <a href="/privacy" className="group flex items-center gap-3 py-3.5">
-                <RowIcon d={ICONS.privacy} />
-                <span className="flex-1 space-y-0.5">
-                  <span className="block font-semibold text-[var(--ink)] group-hover:underline group-hover:decoration-[var(--line)] group-hover:underline-offset-4">Privacy and analytics</span>
-                  <span className="block text-[12.5px] text-[var(--ink-3)]">How Sleepcast handles your data.</span>
-                </span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 text-[var(--ink-4)]" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-              </a>
+            <Group
+              id="hidden"
+              title="Hidden episodes"
+              hint={hidden.length === 0
+                ? "Episodes you never want to hear again."
+                : `${hidden.length === 1 ? "One episode" : `${hidden.length} episodes`} never play. Unhide one to let it back in.`}
+            >
+              {hidden.length === 0 ? (
+                <p className="py-3.5 text-[13px] leading-snug text-[var(--ink-3)]">None yet. “Never again” on an episode puts it here.</p>
+              ) : (
+                <>
+                  <ul id="hidden-list" className="divide-y divide-[var(--line)]">
+                    {shownHidden.map((h) => (
+                      <li key={h.id} className="flex items-center gap-3 py-2.5">
+                        <span className="min-w-0 flex-1">
+                          <span className={`block truncate text-sm ${h.unknown ? "italic text-[var(--ink-3)]" : "font-semibold text-[var(--ink)]"}`}>{h.title}</span>
+                          {h.show && <span className="block truncate text-[12.5px] text-[var(--ink-3)]">{h.show}</span>}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => { unblockEpisode(h.id); redrawShows(); }}
+                          aria-label={`Unhide ${h.title}`}
+                          className={`${softBtn} shrink-0 px-4 py-2`}
+                        >
+                          Unhide
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {hidden.length > HIDDEN_SHOWN && (
+                    <div className="py-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setAllHidden((v) => !v)}
+                        aria-expanded={allHidden}
+                        aria-controls="hidden-list"
+                        className="rounded-full py-2 text-sm font-semibold text-[var(--accent-text)] hover:underline"
+                      >
+                        {allHidden ? "Show fewer" : `Show all ${hidden.length}`}
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
             </Group>
             </div>
 
-            <div className="space-y-6">
-            <Group id="watch" title="Sleep from your watch" padded>
-              <p className="text-[13px] leading-snug text-[var(--ink-3)]">
-                A Shortcut can bring your Apple Watch sleep here each morning, in place of Sleepcast&apos;s own guess. It never leaves your phone.
+            <div className="space-y-8">
+            {/* Where a phone's settings show your account: there is none, so
+                what this device holds, and whether it's backed up. Everything
+                here lives only in this browser's storage. */}
+            <Group id="history" title="Your data" hint="Everything is stored only in this browser. Back up now and then so you don't lose it." padded>
+              <dl className="grid grid-cols-2 gap-2.5">
+                {[
+                  { label: stored.feeds === 1 ? "Show" : "Shows", value: stored.feeds },
+                  { label: stored.nights === 1 ? "Night" : "Nights", value: stored.nights },
+                ].map((s) => (
+                  // The number first to the eye, the label first in the markup.
+                  <div key={s.label} className="flex flex-col-reverse rounded-xl bg-[var(--raised)] px-3.5 py-3">
+                    <dt className="text-xs font-semibold text-[var(--ink-3)]">{s.label}</dt>
+                    <dd className="text-2xl font-extrabold tabular-nums leading-tight tracking-tight text-[var(--ink)]">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="flex items-start gap-2 text-[13px] leading-snug text-[var(--ink-2)]">
+                <span aria-hidden="true" className={`mt-[5px] h-2 w-2 shrink-0 rounded-full ${backedUpAt ? "bg-[var(--accent)]" : "ring-2 ring-inset ring-[var(--control)]"}`} />
+                <span>
+                  <span className="font-semibold">{backedUpAt ? `Last backed up ${fmtBackupDate(backedUpAt)}.` : "Not backed up yet."}</span>
+                  {kept ? <span className="text-[var(--ink-3)]"> This browser won&apos;t clear it on its own.</span> : ""}
+                </span>
               </p>
-              <details className="group rounded-xl bg-[var(--raised)] px-3.5 py-3 text-[12.5px] leading-snug text-[var(--ink-2)]">
-                <summary className="flex cursor-pointer list-none items-center justify-between rounded font-semibold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
-                  Set up the Shortcut
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-[var(--ink-3)] transition-transform group-open:rotate-90" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-                </summary>
-                <ol className="mt-2 list-decimal space-y-1.5 pl-5">
-                  <li>In Shortcuts, make a new shortcut and add <b>Find Health Samples</b>. Set Type to Sleep Analysis, and add two filters: Start Date is in the last 1 day, and Value is not In Bed. Sort by Start Date, Latest First, and turn on Limit at 200.</li>
-                  <li>If another sleep app also writes to Health, add the filter Source is your Apple Watch, so each night comes through once.</li>
-                  <li>Add <b>Repeat with Each</b> on the Health Samples.</li>
-                  <li>Inside it, add <b>Text</b>: Repeat Item&apos;s Start Date, then <code>|</code>, then its End Date, then <code>|</code>, then its Value. Set both dates&apos; format to ISO 8601 with the time included.</li>
-                  <li>After the repeat, add <b>Combine Text</b> on Repeat Results, separated by Custom <code>;</code>.</li>
-                  <li>Add <b>Copy to Clipboard</b> with the combined text.</li>
-                  <li>Add <b>URL Encode</b> on the combined text, then <b>Open URLs</b> with <code className="break-all">{typeof window !== "undefined" ? window.location.origin : "https://sleepcast.pro"}/#watch=</code> followed by the encoded text.</li>
-                  <li>To run it every morning, add an Automation in Shortcuts, such as when your wake-up alarm is stopped.</li>
-                </ol>
-                <p className="mt-2 text-[var(--ink-3)]">Using the Home Screen app? After the Shortcut runs, open Sleepcast and tap Add from clipboard.</p>
-              </details>
-              <button
-                onClick={() => { void handleWatchPaste(); }}
-                className="w-full rounded-full bg-[var(--raised)] py-2.5 text-sm font-bold text-[var(--ink)] hover:bg-[var(--line)]"
-              >
-                Add from clipboard
-              </button>
-              <p role="alert" className="text-xs text-[var(--danger)] empty:hidden">{watchNote?.error ? watchNote.text : ""}</p>
-              <p role="status" className="text-xs text-[var(--ink-3)] empty:hidden">{watchNote && !watchNote.error ? watchNote.text : ""}</p>
-            </Group>
-
-            {/* Everything here lives only in this browser's storage. */}
-            <Group id="history" title="Your history" padded>
-              <p className="text-[13px] leading-snug text-[var(--ink-3)]">
-                Everything is stored only in this browser. Back up now and then so you don&apos;t lose it.
-              </p>
-              <p className="text-[13px] font-semibold leading-snug text-[var(--ink-2)]">
-                {backedUpAt ? `Last backed up ${fmtBackupDate(backedUpAt)}.` : "Not backed up yet."}
-                {kept ? <span className="font-normal text-[var(--ink-3)]"> This browser won&apos;t clear it on its own.</span> : ""}
-              </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
+                  type="button"
                   onClick={handleBackup}
-                  className="flex-1 rounded-full bg-[var(--accent)] py-2.5 text-sm font-bold text-[var(--accent-ink)]"
+                  className="min-w-[8rem] flex-1 rounded-full bg-[var(--accent)] py-3 text-sm font-bold text-[var(--accent-ink)]"
                 >
                   Back up
                 </button>
-                <label className="flex-1 cursor-pointer rounded-full bg-[var(--raised)] py-2.5 text-center text-sm font-bold text-[var(--ink)] hover:bg-[var(--line)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent-text)]">
+                <label className={`${softBtn} min-w-[8rem] flex-1 cursor-pointer py-3 text-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent-text)]`}>
                   Restore…
                   <input
                     id="restore-file"
@@ -1487,35 +1418,84 @@ export function SleepSetup({ onStart, tab, nightLive = false }: SleepSetupProps)
                 </label>
               </div>
               {pendingRestore && (
-                <div role="group" aria-labelledby="restore-question" className="space-y-2 rounded-xl bg-[var(--raised)] p-3">
-                  <p id="restore-question" className="text-[12.5px] leading-snug text-[var(--ink-2)]">
-                    Replace what&apos;s here ({describeSummary(summarizeStored())}) with the backup
+                <div role="group" aria-labelledby="restore-question" className="space-y-2.5 rounded-xl bg-[var(--raised)] p-3.5">
+                  <p id="restore-question" className="text-[13px] leading-snug text-[var(--ink-2)]">
+                    Replace what&apos;s here ({describeSummary(stored)}) with the backup
                     {pendingRestore.backup.exportedAt ? ` from ${fmtBackupDate(Date.parse(pendingRestore.backup.exportedAt))}` : ""} ({describeSummary(pendingRestore.summary)})? The page reloads afterwards.
                   </p>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
+                      type="button"
                       ref={replaceBtnRef}
                       onClick={confirmRestore}
-                      className="flex-1 rounded-full bg-[var(--accent)] py-2 text-sm font-bold text-[var(--accent-ink)]"
+                      className="min-w-[7rem] flex-1 rounded-full bg-[var(--accent)] py-2.5 text-sm font-bold text-[var(--accent-ink)]"
                     >
                       Replace
                     </button>
                     <button
+                      type="button"
                       onClick={() => setPendingRestore(null)}
-                      className="flex-1 rounded-full bg-[var(--surface)] py-2 text-sm font-bold text-[var(--ink-2)] hover:text-[var(--ink)]"
+                      className="min-w-[7rem] flex-1 rounded-full bg-[var(--surface)] py-2.5 text-sm font-bold text-[var(--ink-2)] hover:text-[var(--ink)]"
                     >
                       Cancel
                     </button>
                   </div>
                 </div>
               )}
-              <p role="alert" className="text-xs text-[var(--danger)] empty:hidden">{backupError ?? ""}</p>
-              <p role="status" className="text-xs text-[var(--ink-4)] empty:hidden">{backupNote ?? ""}</p>
+              <p role="alert" className="text-[13px] text-[var(--danger)] empty:hidden">{backupError ?? ""}</p>
+              <p role="status" className="text-[13px] text-[var(--ink-3)] empty:hidden">{backupNote ?? ""}</p>
+            </Group>
+
+            <Group id="watch" title="Sleep from your watch" hint="A Shortcut can bring your Apple Watch sleep here each morning, in place of Sleepcast's own guess. It never leaves your phone." padded>
+              <details className="group rounded-xl bg-[var(--raised)] px-3.5 text-[13px] leading-snug text-[var(--ink-2)]">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded font-semibold text-[var(--ink)] [&::-webkit-details-marker]:hidden">
+                  Set up the Shortcut
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[var(--ink-3)] transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                </summary>
+                <ol className="list-decimal space-y-2 pb-1 pl-5">
+                  <li>In Shortcuts, make a new shortcut and add <b>Find Health Samples</b>. Set Type to Sleep Analysis, and add two filters: Start Date is in the last 1 day, and Value is not In Bed. Sort by Start Date, Latest First, and turn on Limit at 200.</li>
+                  <li>If another sleep app also writes to Health, add the filter Source is your Apple Watch, so each night comes through once.</li>
+                  <li>Add <b>Repeat with Each</b> on the Health Samples.</li>
+                  <li>Inside it, add <b>Text</b>: Repeat Item&apos;s Start Date, then <code>|</code>, then its End Date, then <code>|</code>, then its Value. Set both dates&apos; format to ISO 8601 with the time included.</li>
+                  <li>After the repeat, add <b>Combine Text</b> on Repeat Results, separated by Custom <code>;</code>.</li>
+                  <li>Add <b>Copy to Clipboard</b> with the combined text.</li>
+                  <li>Add <b>URL Encode</b> on the combined text, then <b>Open URLs</b> with <code className="break-all">{typeof window !== "undefined" ? window.location.origin : "https://sleepcast.pro"}/#watch=</code> followed by the encoded text.</li>
+                  <li>To run it every morning, add an Automation in Shortcuts, such as when your wake-up alarm is stopped.</li>
+                </ol>
+                <p className="py-3 text-[var(--ink-3)]">Using the Home Screen app? After the Shortcut runs, open Sleepcast and tap Add from clipboard.</p>
+              </details>
+              <button
+                type="button"
+                onClick={() => { void handleWatchPaste(); }}
+                className={`${softBtn} w-full py-3`}
+              >
+                Add from clipboard
+              </button>
+              <p role="alert" className="text-[13px] text-[var(--danger)] empty:hidden">{watchNote?.error ? watchNote.text : ""}</p>
+              <p role="status" className="text-[13px] text-[var(--ink-3)] empty:hidden">{watchNote && !watchNote.error ? watchNote.text : ""}</p>
+            </Group>
+
+            <Group id="about" title="About">
+              <div className="flex items-start gap-3 py-3.5">
+                <RowIcon d={ICONS.appearance} />
+                <span className="min-w-0 flex-1 space-y-0.5">
+                  <RowText id="appearance" title="Appearance">Light or dark, following your device. There is nothing to set.</RowText>
+                </span>
+              </div>
+              <a href="/privacy" className="group flex items-center gap-3 rounded-lg py-3.5">
+                <RowIcon d={ICONS.privacy} />
+                <span className="min-w-0 flex-1 space-y-0.5">
+                  <span className="block font-semibold text-[var(--ink)] group-hover:underline group-hover:decoration-[var(--line)] group-hover:underline-offset-4">Privacy and analytics</span>
+                  <span className="block text-[13px] leading-snug text-[var(--ink-3)]">How Sleepcast handles your data.</span>
+                </span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0 text-[var(--ink-4)]" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+              </a>
             </Group>
             </div>
             </div>
           </div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );
